@@ -9,8 +9,8 @@ package com.panicnot42.warp_book.content.gui.inventory.container;
 
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.gui.inventory.SlotWarpBook;
+import com.panicnot42.warp_book.content.item.WarpBookItem;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -19,6 +19,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
+
 public class ContainerWarpBook implements Container, Nameable {
     public final ItemStack heldStack;
     private final NonNullList<ItemStack> content;
@@ -26,17 +28,8 @@ public class ContainerWarpBook implements Container, Nameable {
     
     public ContainerWarpBook(ItemStack heldItem) {
     	this.heldStack = heldItem;
-    	this.content = NonNullList.withSize(SLOTS_COUNT, ItemStack.EMPTY);
-    
-    	load();
-		}
-
-	private void load() {
-		CompoundTag tag = heldStack.getOrCreateTag();
-		if (tag.contains("Inventory", 10)) {
-			ContainerHelper.loadAllItems(tag.getCompound("Inventory"), this.content);
-		}
-	}
+    	this.content = WarpBookItem.getContent(heldItem);
+    }
 
 	@Override
 	public int getContainerSize() {
@@ -85,10 +78,7 @@ public class ContainerWarpBook implements Container, Nameable {
 
 	@Override
 	public void setChanged() {
-		CompoundTag inventoryTag = new CompoundTag();
-		ContainerHelper.saveAllItems(inventoryTag, this.content);
-		
-		heldStack.getOrCreateTag().put("Inventory", inventoryTag);
+		WarpBookItem.setWarpBookContent(heldStack, content);
 	}
 
 	@Override
@@ -98,7 +88,7 @@ public class ContainerWarpBook implements Container, Nameable {
 
 	@Override
 	public void clearContent() {
-		this.content.clear();
+		Collections.fill(content, ItemStack.EMPTY);
 		this.setChanged();
 	}
 

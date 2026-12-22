@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -37,9 +38,8 @@ public class WarpLocus extends Warp
 	@Override
 	public Component getSubName(@NotNull ItemStack stack)
 	{
-		if (stack.hasTag() && stack.getTag().contains(Database.TAG_NAME_IN_BOOK))
-			return Component.literal(stack.getTag().getString(Database.TAG_NAME_IN_BOOK));
-		return Component.literal(unbound);
+		String name = WarpUtils.getNameInBook(stack);
+		return Component.literal(name.isEmpty() ? unbound : name);
 	}
 	
 	@Override
@@ -58,7 +58,7 @@ public class WarpLocus extends Warp
 	@Override
 	public boolean hasValidData(@NotNull ItemStack stack)
 	{
-		return stack.hasTag() && stack.getTag().contains(Database.TAG_NAME_IN_BOOK);
+		return getGlobalPos(stack) != null;
 	}
 	
 	@Override
@@ -90,17 +90,18 @@ public class WarpLocus extends Warp
     	if (stack.hasTag())
     	{
     		CompoundTag tag = stack.getTag();
-    		if (tag.contains(Database.TAG_TARGET_POS))
+    		GlobalPos current = GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.getCompound(Database.TAG_TARGET_POS)).result().orElse(null);
+    		if (current != null)
+    			return current;
+
+    		CompoundTag pos = tag.getCompound(Database.LEGACY_TAG_TARGET_POS);
+    		ResourceLocation dimRl = ResourceLocation.tryParse(pos.getString("dimension"));
+    		if(dimRl != null && pos.contains("x") && pos.contains("y") && pos.contains("z") && pos.contains("dimension"))
     		{
-    			CompoundTag pos = tag.getCompound(Database.TAG_TARGET_POS);
-    			if(pos.contains("x") && pos.contains("y") && pos.contains("z") && pos.contains("dimension"))
-    			{   
-    				BlockPos blockPos = new BlockPos(pos.getInt("x"), pos.getInt("y"), pos.getInt("z"));
-    				ResourceLocation dimRl = new ResourceLocation(pos.getString("dimension"));
-    				ResourceKey<Level> dimKey = ResourceKey.create(Registries.DIMENSION, dimRl);
-    				
-    				return GlobalPos.of(dimKey, blockPos);
-    			}
+    			BlockPos blockPos = new BlockPos(pos.getInt("x"), pos.getInt("y"), pos.getInt("z"));
+    			ResourceKey<Level> dimKey = ResourceKey.create(Registries.DIMENSION, dimRl);
+
+    			return GlobalPos.of(dimKey, blockPos);
     		}
     	}
         return null;

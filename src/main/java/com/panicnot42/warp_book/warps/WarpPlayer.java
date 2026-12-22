@@ -10,8 +10,10 @@ package com.panicnot42.warp_book.warps;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.core.WarpColors;
 import com.panicnot42.warp_book.registration.Registration;
+import com.panicnot42.warp_book.util.WarpUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -33,7 +35,7 @@ public class WarpPlayer extends Warp
 	{
 		if (hasValidData(stack))
 		{
-			return Component.literal(stack.getTag().getString(Database.TAG_NAME_IN_BOOK));
+			return Component.literal(WarpUtils.getNameInBook(stack));
 		}
 		return Component.literal(unbound);
 	}
@@ -43,7 +45,7 @@ public class WarpPlayer extends Warp
 	{
 		if(hasValidData(stack))
 		{
-			UUID playerID = stack.getTag().getUUID(Database.TAG_TARGET_UUID);
+			UUID playerID = getTargetUUID(stack);
 			Player targetPlayer = player.getServer().getPlayerList().getPlayer(playerID);
 
 			if (targetPlayer != null)
@@ -66,7 +68,26 @@ public class WarpPlayer extends Warp
 	@Override
 	public boolean hasValidData(@NotNull ItemStack stack)
 	{
-		return stack.hasTag() && stack.getTag().contains(Database.TAG_TARGET_UUID);
+		return getTargetUUID(stack) != null;
+	}
+
+	public static @Nullable UUID getTargetUUID(@NotNull ItemStack stack)
+	{
+		CompoundTag tag = stack.getTag();
+		if (tag == null)
+			return null;
+		if (tag.hasUUID(Database.TAG_TARGET_UUID))
+			return tag.getUUID(Database.TAG_TARGET_UUID);
+		if (tag.hasUUID(Database.LEGACY_TAG_TARGET_UUID))
+			return tag.getUUID(Database.LEGACY_TAG_TARGET_UUID);
+		try
+		{
+			return UUID.fromString(tag.getString(Database.TAG_TARGET_UUID));
+		}
+		catch (IllegalArgumentException e)
+		{
+			return null;
+		}
 	}
 
 	@Override
