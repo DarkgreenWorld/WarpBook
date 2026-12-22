@@ -13,10 +13,13 @@ import com.panicnot42.warp_book.content.core.IDeclareWarp;
 import com.panicnot42.warp_book.content.core.WarpColors;
 import com.panicnot42.warp_book.content.gui.inventory.MenuWarpBook;
 import com.panicnot42.warp_book.registration.Registration;
+import com.panicnot42.warp_book.util.WarpUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -35,7 +38,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class WarpBookItem extends Item implements IColorable, Registration.ItemRegistry.IMustBeAddedToCreative
 {
@@ -73,7 +79,6 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 		return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
 	}
 
-	// Like the vanilla books, a 1.20.1 lectern lets the book place itself, the lectern_books tag only lets the click through
 	@Override
 	public @NotNull InteractionResult useOn(@NotNull UseOnContext context)
 	{
@@ -95,19 +100,53 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 		tooltipComponents.add(Component.translatable(Database.GUI_TEXT_WARP_BOOK_TOOLTIP, amount));
 	}
 
-	// The pages live in the book's NBT as a 54 slot inventory ("warp_book_content" -> "Items")
 	public static @NotNull NonNullList<ItemStack> getContent(@NotNull ItemStack stack)
 	{
-		NonNullList<ItemStack> items = NonNullList.withSize(54, ItemStack.EMPTY);
-		CompoundTag content = stack.getTagElement(Database.TAG_WARP_BOOK_CONTENT);
-		if (content != null)
-			ContainerHelper.loadAllItems(content, items);
+		NonNullList<ItemStack> items = NonNullList.create();
+		items.addAll(Collections.nCopies(54, ItemStack.EMPTY));
+		CompoundTag tag = stack.getTag();
+		if (tag == null)
+			return items;
+
+		List<ItemStack> displaced = new ArrayList<>();
+		for (ListTag pages : List.of(
+				tag.getCompound(Database.TAG_INVENTORY).getList("Items", Tag.TAG_COMPOUND),
+				tag.getCompound(Database.LEGACY_TAG_WARP_BOOK_CONTENT).getList("Items", Tag.TAG_COMPOUND),
+				tag.getList(Database.LEGACY_TAG_WARP_BOOK_CONTENT, Tag.TAG_COMPOUND)))
+		{
+			for (int i = 0; i < pages.size(); i++)
+			{
+				CompoundTag pageTag = pages.getCompound(i);
+				ItemStack page = WarpUtils.upgradePage(ItemStack.of(pageTag));
+				int slot = pageTag.contains("Slot") ? pageTag.getInt("Slot") : i;
+				if (page.isEmpty())
+					continue;
+				if (slot >= 0 && slot < items.size() && items.get(slot).isEmpty())
+					items.set(slot, page);
+				else
+					displaced.add(page);
+			}
+		}
+
+		for (ItemStack page : displaced)
+		{
+			int slot = items.indexOf(ItemStack.EMPTY);
+			if (slot >= 0)
+				items.set(slot, page);
+			else
+				items.add(page);
+		}
 		return items;
 	}
 
 	public static void setContent(@NotNull ItemStack stack, @NotNull NonNullList<ItemStack> items)
 	{
-		ContainerHelper.saveAllItems(stack.getOrCreateTagElement(Database.TAG_WARP_BOOK_CONTENT), items);
+		NonNullList<ItemStack> pages = items.stream().map(WarpUtils::upgradePage).collect(Collectors.toCollection(NonNullList::create));
+		CompoundTag tag = stack.getOrCreateTag();
+		tag.put(Database.TAG_INVENTORY, ContainerHelper.saveAllItems(new CompoundTag(), pages));
+		tag.remove(Database.LEGACY_TAG_WARP_BOOK_CONTENT);
+		if (tag.contains(Database.LEGACY_TAG_RESPAWNS))
+			setRespawnsLeft(stack, getRespawnsLeft(stack));
 	}
 
 	public static int getCopyCost(@NotNull ItemStack book)
@@ -121,7 +160,6 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 		return Math.max(1, (int) ((warps + Database.WARPS_PER_PAGE - 1) / Database.WARPS_PER_PAGE));
 	}
 
-	// A new book with only the cloneable pages, each in the same slot as before
 	public static @NotNull ItemStack copyBook(@NotNull ItemStack book)
 	{
 		NonNullList<ItemStack> pages = getContent(book);
@@ -134,13 +172,17 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 	public static int getRespawnsLeft(@NotNull ItemStack item)
 	{
 		CompoundTag tag = item.getTag();
-		return tag == null ? 0 : tag.getInt(Database.TAG_WARP_BOOK_DEATHLY);
+		return tag == null ? 0 : tag.getInt(Database.TAG_WARP_BOOK_DEATHLY) + tag.getInt(Database.LEGACY_TAG_RESPAWNS);
 	}
 	
 	public static void setRespawnsLeft(@NotNull ItemStack item, int deaths)
 	{
 		if (item.getItem() instanceof WarpBookItem)
-			item.getOrCreateTag().putInt(Database.TAG_WARP_BOOK_DEATHLY, deaths);
+		{
+			CompoundTag tag = item.getOrCreateTag();
+			tag.putInt(Database.TAG_WARP_BOOK_DEATHLY, deaths);
+			tag.remove(Database.LEGACY_TAG_RESPAWNS);
+		}
 	}
 	
 	public static void decrRespawnsLeft(ItemStack item)

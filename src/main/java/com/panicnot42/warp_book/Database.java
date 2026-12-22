@@ -62,12 +62,16 @@ public class Database
 
 	public static final String CREATIVE_TAB_TITLE = rl("creative_tab").toLanguageKey() + ".title";
 
-	// Item NBT keys (1.20.1 has no data components; same names as the 1.21.1 components)
-	public static final String TAG_PLAYER_UUID = "target_player_uuid";
-	public static final String TAG_COORDINATES = "target_coordinates";
-	public static final String TAG_NAME_IN_BOOK = "name_in_book";
-	public static final String TAG_WARP_BOOK_CONTENT = "warp_book_content";
+	public static final String TAG_INVENTORY = "Inventory";
 	public static final String TAG_WARP_BOOK_DEATHLY = "warp_book_deathly";
+	public static final String TAG_NAME_IN_BOOK = "name_in_book";
+	public static final String TAG_COORDINATES = "target_coordinates";
+	public static final String TAG_PLAYER_UUID = "target_player_uuid";
+	public static final String LEGACY_TAG_WARP_BOOK_CONTENT = "warp_book_content";
+	public static final String LEGACY_TAG_RESPAWNS = "Respawns";
+	public static final String LEGACY_TAG_NAME_IN_BOOK = "NameInBook";
+	public static final String LEGACY_TAG_TARGET_POS = "TargetPos";
+	public static final String LEGACY_TAG_TARGET_UUID = "TargetUUID";
 
 	public static final String CONTAINER_WARP_BOOK = "warp_book";
 

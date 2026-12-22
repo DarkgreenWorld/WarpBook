@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -118,7 +119,8 @@ public class ContainerWarpBook implements Container, Nameable
 	@Override
 	public void clearContent()
 	{
-		content.clear();
+		Collections.fill(content, ItemStack.EMPTY);
+		setChanged();
 	}
 
 	/*public record WarpBookContent(List<ItemStack> list)
