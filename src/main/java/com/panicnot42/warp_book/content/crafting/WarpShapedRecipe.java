@@ -27,26 +27,28 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-// minecraft:crafting_shaped plus the rules every Warp Book recipe shares, see the static helpers below
+// Extends minecraft:crafting_shaped with the rules that the static helpers below share across recipes
 public class WarpShapedRecipe extends ShapedRecipe
 {
 	public final Optional<Boolean> warpingPotionTest;
+	private final Optional<Boolean> deathPagesEnabled;
 	private @Nullable NonNullList<Ingredient> shownIngredients;
 
-	// Wraps what the vanilla serializer read, see Registration.RecipeSerializerRegistry
-	public WarpShapedRecipe(ShapedRecipe recipe, Optional<Boolean> warpingPotionTest)
+	// Wraps the recipe that Registration.RecipeSerializerRegistry read with the vanilla serializer
+	public WarpShapedRecipe(ShapedRecipe recipe, Optional<Boolean> warpingPotionTest, Optional<Boolean> deathPagesEnabled)
 	{
 		super(recipe.getId(), recipe.getGroup(), recipe.category(), recipe.getWidth(), recipe.getHeight(), recipe.getIngredients(), recipe.getResultItem(null), recipe.showNotification());
 		this.warpingPotionTest = warpingPotionTest;
+		this.deathPagesEnabled = deathPagesEnabled;
 	}
 
 	@Override
 	public boolean matches(@NotNull CraftingContainer container, @NotNull Level level)
 	{
-		return isActive(warpingPotionTest) && super.matches(container, level) && onlyWarpingPotions(container);
+		return isEnabled() && super.matches(container, level) && onlyWarpingPotions(container);
 	}
 
-	// A warp book ingredient carries its pages over to the warp lectern, which keeps them in the item's BlockEntityTag
+	// A warp book ingredient passes its pages to the BlockEntityTag of the warp lectern item
 	@Override
 	public @NotNull ItemStack assemble(@NotNull CraftingContainer container, @NotNull RegistryAccess registries)
 	{
@@ -64,7 +66,7 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return result;
 	}
 
-	// Built on first use, building it while recipes load would cache tag ingredients before tags are bound
+	// Built on first use because building it during recipe loading would cache unbound tags
 	@Override
 	public @NotNull NonNullList<Ingredient> getIngredients()
 	{
@@ -79,11 +81,17 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return remainingItems(super.getRemainingItems(container), container);
 	}
 
-	// Keeps a recipe the test switch turns off out of the recipe book
+	// Keeps a recipe that a switch turns off out of the recipe book
 	@Override
 	public boolean isSpecial()
 	{
-		return !isActive(warpingPotionTest);
+		return !isEnabled();
+	}
+
+	// A recipe marked with death_pages_enabled only works while deathPagesEnabled has that value
+	private boolean isEnabled()
+	{
+		return isActive(warpingPotionTest) && deathPagesEnabled.map(enabled -> enabled == Database.deathPagesEnabled).orElse(true);
 	}
 
 	@Override
@@ -92,13 +100,13 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return Registration.RecipeSerializerRegistry.SHAPED.get();
 	}
 
-	// Warping potion test switch: a recipe marked true or false only works while the switch has that value
+	// A recipe marked with warping_potion_test only works while WARPING_POTION_TEST has that value
 	static boolean isActive(Optional<Boolean> warpingPotionTest)
 	{
 		return warpingPotionTest.map(test -> test == Database.WARPING_POTION_TEST).orElse(true);
 	}
 
-	// JSON cannot ask for a potion type, so wherever these recipes take a potion it has to be the warping one
+	// Any potion in these recipes must be the warping one because JSON cannot ask for a potion type
 	static boolean onlyWarpingPotions(CraftingContainer container)
 	{
 		for (int i = 0; i < container.getContainerSize(); i++)
@@ -110,7 +118,7 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return true;
 	}
 
-	// Shown in the recipe book and JEI instead of a bare uncraftable potion, matching only compares the item anyway
+	// Recipe viewers show this instead of an uncraftable potion since matching only compares the item
 	static NonNullList<Ingredient> showWarpingPotions(NonNullList<Ingredient> ingredients)
 	{
 		ItemStack potion = PotionUtils.setPotion(new ItemStack(Items.POTION), Registration.PotionRegistry.WARPING.get());
@@ -120,7 +128,7 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return shown;
 	}
 
-	// Potions leave their bottle like honey does, warp books hand back their deathly pages
+	// Potions leave a bottle like honey does and warp books return their deathly pages
 	static NonNullList<ItemStack> remainingItems(NonNullList<ItemStack> remaining, CraftingContainer container)
 	{
 		for (int i = 0; i < container.getContainerSize(); i++)

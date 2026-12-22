@@ -16,6 +16,7 @@ import com.panicnot42.warp_book.content.network.NetworkEngine;
 import com.panicnot42.warp_book.content.network.packet.S2COpenLecternPacket;
 import com.panicnot42.warp_book.content.savedData.DeathSavedData;
 import com.panicnot42.warp_book.registration.Registration;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
@@ -28,6 +29,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -122,5 +125,10 @@ public class EventHandler
                 }
             }
         }
+    }
+    public static void onItemTooltip(@NotNull ItemStack stack, @NotNull List<Component> tooltip)
+    {
+        if (stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Registration.PotionRegistry.WARPING.get())
+            tooltip.add(Component.translatable(Database.GUI_TEXT_WARPING_POTION_TOOLTIP).withStyle(ChatFormatting.RED));
     }
 }

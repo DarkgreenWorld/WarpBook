@@ -8,9 +8,12 @@
 package com.panicnot42.warp_book.registration;
 
 import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Function3;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.block.WarpLecternBlock;
 import com.panicnot42.warp_book.content.block.WarpLecternBlockEntity;
+import com.panicnot42.warp_book.content.block.WarpPadBlock;
+import com.panicnot42.warp_book.content.block.WarpPadBlockEntity;
 import com.panicnot42.warp_book.content.block.WarpScribingTableBlock;
 import com.panicnot42.warp_book.content.block.WarpScribingTableBlockEntity;
 //import com.panicnot42.warp_book.content.crafting.WarpPageCloningRecipe;
@@ -25,6 +28,7 @@ import com.panicnot42.warp_book.content.item.DeathlyWarpPageItem;
 import com.panicnot42.warp_book.content.item.UnboundWarpPageItem;
 import com.panicnot42.warp_book.content.item.WarpBookItem;
 import com.panicnot42.warp_book.content.item.WarpPageItem;
+import com.panicnot42.warp_book.warps.WarpHyper;
 import com.panicnot42.warp_book.warps.WarpLocus;
 import com.panicnot42.warp_book.warps.WarpPlayer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -63,14 +67,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class Registration
 {
-    // Fabric registers immediately; the Supplier keeps every call site the same as the 1.21.1 version
+    // Returns a Supplier so call sites read the same on every loader
     private static <R, T extends R> Supplier<T> register(Registry<R> registry, String name, Supplier<T> factory)
     {
         T value = Registry.register(registry, Database.rl(name), factory.get());
@@ -83,8 +86,10 @@ public class Registration
                 () -> new WarpLecternBlock(BlockBehaviour.Properties.copy(Blocks.LECTERN)));
         public static final Supplier<WarpScribingTableBlock> WARP_SCRIBING_TABLE = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
                 () -> new WarpScribingTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+        public static final Supplier<WarpPadBlock> WARP_PAD = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_PAD,
+                () -> new WarpPadBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
 
-        // Same odds as the vanilla lectern, vanilla keeps them per block so a copy of the properties is not enough
+        // Uses the vanilla lectern odds because vanilla keeps them per block and copied properties lack them
         public static void makeFlammable()
         {
             FlammableBlockRegistry.getDefaultInstance().add(WARP_LECTERN.get(), 30, 20);
@@ -97,7 +102,7 @@ public class Registration
 
     public static final class ItemRegistry
     {
-        // Every item of this mod in registration order. Must stay above the item fields.
+        // Lists every item in registration order and must stay above the item fields
         public static final List<Supplier<? extends Item>> ITEMS = new ArrayList<>();
 
         public static final Supplier<WarpBookItem> WARP_BOOK = item(Database.ITEM_NAME_WARP_BOOK, WarpBookItem :: new);
@@ -112,6 +117,10 @@ public class Registration
                 setWarp(new WarpPlayer()).
                 setCloneable(false));
 
+        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_HYPER = item(Database.ITEM_NAME_WARP_PAGE_HYPER, () -> new WarpPageItem(new Item.Properties()).
+                setWarp(new WarpHyper()).
+                setCloneable(true));
+
         public static final Supplier<DeathlyWarpPageItem> WARP_PAGE_ITEM_DEATHLY = item(Database.ITEM_NAME_WARP_PAGE_DEATHLY, () -> new DeathlyWarpPageItem(new Item.Properties()));
 
         public static final Supplier<Item> WARP_QUILL = item(Database.ITEM_NAME_WARP_QUILL, () -> new Item(new Item.Properties()));
@@ -119,6 +128,8 @@ public class Registration
         public static final Supplier<BlockItem> WARP_SCRIBING_TABLE = item(Database.BLOCK_NAME_WARP_SCRIBING_TABLE, () -> new BlockItem(BlockRegistry.WARP_SCRIBING_TABLE.get(), new Item.Properties()));
 
         public static final Supplier<BlockItem> WARP_LECTERN = item(Database.BLOCK_NAME_WARP_LECTERN, () -> new BlockItem(BlockRegistry.WARP_LECTERN.get(), new Item.Properties()));
+
+        public static final Supplier<BlockItem> WARP_PAD = item(Database.BLOCK_NAME_WARP_PAD, () -> new BlockItem(BlockRegistry.WARP_PAD.get(), new Item.Properties()));
 
         private static <T extends Item> Supplier<T> item(String name, Supplier<T> factory)
         {
@@ -144,6 +155,8 @@ public class Registration
                 () -> BlockEntityType.Builder.of(WarpLecternBlockEntity::new, BlockRegistry.WARP_LECTERN.get()).build(null));
         public static final Supplier<BlockEntityType<WarpScribingTableBlockEntity>> WARP_SCRIBING_TABLE = register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
                 () -> BlockEntityType.Builder.of(WarpScribingTableBlockEntity::new, BlockRegistry.WARP_SCRIBING_TABLE.get()).build(null));
+        public static final Supplier<BlockEntityType<WarpPadBlockEntity>> WARP_PAD = register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Database.BLOCK_NAME_WARP_PAD,
+                () -> BlockEntityType.Builder.of(WarpPadBlockEntity::new, BlockRegistry.WARP_PAD.get()).build(null));
 
         static void init()
         {
@@ -184,7 +197,7 @@ public class Registration
 
     public static final class MenuTypeRegistry
     {
-        // The client builds its copy of the menu from the book and the warp lectern flag, see MenuWarpBook.open
+        // The client builds its menu from the book and the warp lectern flag sent by MenuWarpBook.open
         public static final Supplier<MenuType<MenuWarpBook>> WARP_BOOK = register(BuiltInRegistries.MENU, Database.CONTAINER_WARP_BOOK,
                 () -> new ExtendedScreenHandlerType<MenuWarpBook>((windowId, inv, buf) ->
                 {
@@ -205,27 +218,28 @@ public class Registration
         public static final Supplier<RecipeSerializer<WarpShapedRecipe>> SHAPED = register(BuiltInRegistries.RECIPE_SERIALIZER, Database.RECIPE_NAME_SHAPED,
                 () -> serializer(RecipeSerializer.SHAPED_RECIPE, WarpShapedRecipe::new, recipe -> recipe.warpingPotionTest));
         public static final Supplier<RecipeSerializer<WarpShapelessRecipe>> SHAPELESS = register(BuiltInRegistries.RECIPE_SERIALIZER, Database.RECIPE_NAME_SHAPELESS,
-                () -> serializer(RecipeSerializer.SHAPELESS_RECIPE, WarpShapelessRecipe::new, recipe -> recipe.warpingPotionTest));
+                () -> serializer(RecipeSerializer.SHAPELESS_RECIPE, (recipe, warpingPotionTest, deathPagesEnabled) -> new WarpShapelessRecipe(recipe, warpingPotionTest), recipe -> recipe.warpingPotionTest));
         /*
         public static final Supplier<RecipeSerializer<WarpPageCloningRecipe>> PAGE_CLONING = register(BuiltInRegistries.RECIPE_SERIALIZER, Database.RECIPE_NAME_PAGE_CLONING,
                 () -> new SimpleCraftingRecipeSerializer<>(WarpPageCloningRecipe::new));
          */
 
-        // The vanilla serializer reads the recipe, this one adds the optional warping_potion_test field
-        private static <V extends Recipe<?>, T extends V> RecipeSerializer<T> serializer(RecipeSerializer<V> vanilla, BiFunction<V, Optional<Boolean>, T> factory, Function<T, Optional<Boolean>> warpingPotionTest)
+        // The vanilla serializer reads the recipe and this one adds the optional switch fields
+        private static <V extends Recipe<?>, T extends V> RecipeSerializer<T> serializer(RecipeSerializer<V> vanilla, Function3<V, Optional<Boolean>, Optional<Boolean>, T> factory, Function<T, Optional<Boolean>> warpingPotionTest)
         {
             return new RecipeSerializer<>()
             {
                 @Override
                 public @NotNull T fromJson(@NotNull ResourceLocation id, @NotNull JsonObject json)
                 {
-                    return factory.apply(vanilla.fromJson(id, json), json.has("warping_potion_test") ? Optional.of(GsonHelper.getAsBoolean(json, "warping_potion_test")) : Optional.empty());
+                    return factory.apply(vanilla.fromJson(id, json), optionalBoolean(json, "warping_potion_test"), optionalBoolean(json, "death_pages_enabled"));
                 }
 
+                // Only the server gates death pages so the client copy of the recipe omits death_pages_enabled
                 @Override
                 public @NotNull T fromNetwork(@NotNull ResourceLocation id, @NotNull FriendlyByteBuf buf)
                 {
-                    return factory.apply(vanilla.fromNetwork(id, buf), buf.readOptional(FriendlyByteBuf::readBoolean));
+                    return factory.apply(vanilla.fromNetwork(id, buf), buf.readOptional(FriendlyByteBuf::readBoolean), Optional.empty());
                 }
 
                 @Override
@@ -235,6 +249,11 @@ public class Registration
                     buf.writeOptional(warpingPotionTest.apply(recipe), FriendlyByteBuf::writeBoolean);
                 }
             };
+        }
+
+        private static Optional<Boolean> optionalBoolean(@NotNull JsonObject json, @NotNull String key)
+        {
+            return json.has(key) ? Optional.of(GsonHelper.getAsBoolean(json, key)) : Optional.empty();
         }
 
         static void init()
@@ -256,7 +275,7 @@ public class Registration
         public static final Supplier<Potion> WARPING = register(BuiltInRegistries.POTION, Database.POTION_NAME_WARPING,
                 () -> new Potion(Database.MOD_ID + "." + Database.POTION_NAME_WARPING, new MobEffectInstance(MobEffectRegistry.WARPING.get(), 1800)));
 
-        // Glowstone and redstone do nothing because no stronger or longer version is registered, addMix is opened by Fabric API
+        // Fabric API opens addMix and no stronger or longer version exists for glowstone or redstone
         public static void addBrewingRecipes()
         {
             if (Database.WARPING_POTION_TEST)
@@ -268,7 +287,7 @@ public class Registration
         }
     }
 
-    // Nested classes only register when touched, blocks before items, effects before potions
+    // Nested classes register on first access so this order puts each registry after the ones it needs
     public static void init()
     {
         BlockRegistry.init();

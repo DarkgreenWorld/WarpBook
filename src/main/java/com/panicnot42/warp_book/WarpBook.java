@@ -7,10 +7,12 @@
  */
 package com.panicnot42.warp_book;
 
+import com.panicnot42.warp_book.content.command.WarpBookCommand;
 import com.panicnot42.warp_book.content.network.NetworkEngine;
 import com.panicnot42.warp_book.registration.Registration;
 import com.panicnot42.warp_book.util.EventHandler;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.loader.api.FabricLoader;
@@ -39,5 +41,7 @@ public class WarpBook implements ModInitializer
 				EventHandler.onPlayerRespawn(newPlayer, alive));
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) ->
 				EventHandler.onUseBlock(player, level, hand, hitResult.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+				WarpBookCommand.register(dispatcher));
 	}
 }

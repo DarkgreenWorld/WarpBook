@@ -3,6 +3,7 @@
   "warp_book.item.warp_page_unbound": "未綁定的傳送書頁",
   "warp_book.item.warp_page_location": "綁定地點的傳送書頁",
   "warp_book.item.warp_page_player": "綁定玩家的傳送書頁",
+  "warp_book.item.warp_page_hyper": "超級傳送書頁",
   "warp_book.item.warp_page_deathly": "死亡傳送書頁",
   "item.warp_book.warp_quill": "扭曲之筆",
 
@@ -10,6 +11,7 @@
 
   "block.warp_book.warp_lectern": "傳送講台",
   "block.warp_book.warp_scribing_table": "扭曲謄寫台",
+  "block.warp_book.warp_pad": "傳送墊",
   "effect.warp_book.warping": "扭曲",
   "item.minecraft.potion.effect.warp_book.warping": "扭曲藥水",
   "item.minecraft.splash_potion.effect.warp_book.warping": "飛濺型扭曲藥水",
@@ -21,6 +23,7 @@
   "warp_book.gui.text.bind_page": "綁定書頁",
   "warp_book.gui.text.name_waypoint": "輸入航路點名稱",
   "warp_book.gui.tooltip_warp_book": "%d/54 書頁",
+  "warp_book.gui.tooltip_warping_potion": "不建議喝下去",
   "warp_book.gui.text.warp_book.inventory.title": "傳送之書",
   "warp_book.gui.text.warp_lectern.inventory.title": "傳送講台",
   "warp_book.gui.text.bind_msg.tooltip": "綁定到維度 %4$s 中的 (%1$.0f, %2$.0f, %3$.0f) ",
@@ -32,6 +35,7 @@
   "warp_book.message.error.player_notfound": "目標玩家未找到",
   "warp_book.message.error.invalid_position":"無效的位置",
   "warp_book.message.error.invalid_player": "無效的玩家",
+  "warp_book.message.error.not_enough_experience": "經驗不足，傳送需要 %s 點經驗",
   
   "warp_book.help.nowaypointsfound": "未找到航路點",
   "warp_book.help.noplayerspecified": "必須指定玩家名稱",
@@ -39,5 +43,7 @@
   "warp_book.help.waypointdelete": "嗖！",
   "warp_book.help.notawaypoint": "'%s' 不是一個航路點",
   "warp_book.help.waypointcreated": "航路點已創建",
+  "warp_book.help.waypointlist.page": "-- 第 %s 頁 --",
+  "warp_book.help.waypointlist.entry": "%s [ %s, %s, %s ] 維度：%s，說明：“%s”",
   "warp_book.help.selfaport": "祝賀！你剛剛傳送到自己身邊"
 }

@@ -1,0 +1,17 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_end_rod": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": ["minecraft:end_rod"]}
+				]
+			}
+		}
+	},
+	"requirements": [["has_end_rod"]],
+	"rewards": {
+		"recipes": ["warp_book:warp_pad"]
+	}
+}
