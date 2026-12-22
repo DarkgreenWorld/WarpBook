@@ -190,9 +190,9 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 			setRespawnsLeft(stack, getRespawnsLeft(stack));
 	}
 
-	public static int getCopyCost(@NotNull ItemStack book)
+	public static int getCopyCost(@NotNull ItemStack book, @NotNull Player player)
 	{
-		return getContent(book).stream().filter(WarpItem::isCloneable).mapToInt(ItemStack::getCount).sum();
+		return getContent(book).stream().filter(page -> WarpItem.canCopy(page, player)).mapToInt(ItemStack::getCount).sum();
 	}
 
 	public static int getListPageCount(@NotNull ItemStack book)
@@ -201,10 +201,10 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 		return Math.max(1, (int) ((warps + Database.WARPS_PER_PAGE - 1) / Database.WARPS_PER_PAGE));
 	}
 
-	public static @NotNull ItemStack copyBook(@NotNull ItemStack book)
+	public static @NotNull ItemStack copyBook(@NotNull ItemStack book, @NotNull Player player)
 	{
 		NonNullList<ItemStack> pages = getContent(book);
-		pages.replaceAll(page -> WarpItem.isCloneable(page) ? page : ItemStack.EMPTY);
+		pages.replaceAll(page -> WarpItem.canCopy(page, player) ? page : ItemStack.EMPTY);
 		ItemStack copy = new ItemStack(Registration.ItemRegistry.WARP_BOOK.get());
 		setWarpBookContent(copy, pages);
 		return copy;

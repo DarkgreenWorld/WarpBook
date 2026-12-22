@@ -11,7 +11,9 @@ package com.panicnot42.warp_book.util;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.client.ClientHooks;
 import com.panicnot42.warp_book.client.WarpLecternRenderer;
+import com.panicnot42.warp_book.content.command.WarpBookCommand;
 import com.panicnot42.warp_book.content.block.WarpLecternBlockEntity;
+import com.panicnot42.warp_book.content.block.WarpPadBlock;
 import com.panicnot42.warp_book.content.gui.GuiWarpBookItemInventory;
 import com.panicnot42.warp_book.content.gui.GuiWarpScribingTable;
 import com.panicnot42.warp_book.content.gui.inventory.MenuWarpBook;
@@ -25,6 +27,7 @@ import com.panicnot42.warp_book.content.savedData.DeathSavedData;
 import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,12 +37,16 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -62,10 +69,15 @@ public class EventHandler {
         MinecraftForge.EVENT_BUS.addListener(EventHandler::onDeath);
         MinecraftForge.EVENT_BUS.addListener(EventHandler::onPlayerRespawn);
         MinecraftForge.EVENT_BUS.addListener(EventHandler::onUseBlock);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RegisterCommandsEvent.class, event ->
+                WarpBookCommand.register(event.getDispatcher()));
         modEventBus.addListener(EventHandler::onCommonSetup);
 
         if (FMLLoader.getDist().isClient()) {
             modEventBus.addListener(EventHandler::registerItemColor);
+            modEventBus.addListener(EventHandler::registerBlockColor);
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ItemTooltipEvent.class, event ->
+                    onItemTooltip(event.getItemStack(), event.getToolTip()));
             modEventBus.addListener(EventHandler::onClientSetup);
             modEventBus.addListener(EventHandler::registerRenderers);
             MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TickEvent.ClientTickEvent.class, event ->
@@ -135,7 +147,7 @@ public class EventHandler {
 
     // Returns true when the click was handled and the vanilla interaction must not run
     private static boolean useLectern(@NotNull Player player, @NotNull Level level, @NotNull BlockPos pos) {
-        // The client cannot see what lies on a vanilla lectern, so it only claims clicks on a warp lectern
+        // The client only claims clicks on a warp lectern because it cannot see what lies on a vanilla lectern
         if (level.isClientSide())
             return level.getBlockState(pos).is(Registration.BlockRegistry.WARP_LECTERN.get());
 
@@ -148,7 +160,7 @@ public class EventHandler {
         Component title = warpLectern ? ((WarpLecternBlockEntity) lectern).getName() : book.getHoverName();
         if (!player.isSecondaryUseActive())
             NetworkEngine.sendToPlayer(new S2COpenLecternPacket(pos, book, warpLectern ? ((WarpLecternBlockEntity) lectern).getPage() : ((LecternBlockEntity) lectern).getPage()), serverPlayer);
-        // Like vanilla, sneaking with an item in hand on a vanilla lectern uses the item instead
+        // Sneaking with an item on a vanilla lectern uses the item as vanilla does
         else if (warpLectern || player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty())
             NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
                     (containerId, inventory, menuPlayer) -> new MenuWarpBook(containerId, inventory, new ContainerWarpBook(book), new ContainerWarpBookSpecial(book), pos, warpLectern),
@@ -171,6 +183,11 @@ public class EventHandler {
                 .filter(item -> item instanceof IColorable)
                 .forEach(item ->
                         event.register((stack, tintIndex) -> ((IColorable) item).getColor(stack, tintIndex), item));
+        event.register((stack, tintIndex) -> WarpPadBlock.getColor(null, null, tintIndex), Registration.ItemRegistry.WARP_PAD.get());
+    }
+
+    public static void registerBlockColor(@NotNull final RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> WarpPadBlock.getColor(level, pos, tintIndex), Registration.BlockRegistry.WARP_PAD.get());
     }
 
     private static void onClientSetup(final FMLClientSetupEvent event) {
@@ -188,7 +205,13 @@ public class EventHandler {
 
     private static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Registration.BlockEntityRegistry.WARP_LECTERN.get(), WarpLecternRenderer::new);
-        // Takes the place of vanilla LecternRenderer, so a warp book on a vanilla lectern gets its own texture
+        // Replaces the vanilla LecternRenderer so a warp book on a vanilla lectern gets its own texture
         event.registerBlockEntityRenderer(BlockEntityType.LECTERN, WarpLecternRenderer::new);
+    }
+
+    // Warns under a drinkable warping potion that drinking it is not recommended
+    public static void onItemTooltip(@NotNull ItemStack stack, @NotNull List<Component> tooltip) {
+        if (stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Registration.PotionRegistry.WARPING.get())
+            tooltip.add(Component.translatable(Database.GUI_TEXT_WARPING_POTION_TOOLTIP).withStyle(ChatFormatting.RED));
     }
 }

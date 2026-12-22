@@ -25,17 +25,17 @@ import java.util.EnumSet;
 
 public class WarpDrive {
 
-    public void processWarp(Player player, GlobalPos globalPos) {
+    public boolean processWarp(Player player, GlobalPos globalPos) {
 
         if (globalPos == null || globalPos.pos() == null) {
             player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
-            return;
+            return false;
         }
 
         Level level = player.level();
 
         if (level.isClientSide()) {
-            return;
+            return false;
         }
 
         ServerLevel currentLevel = (ServerLevel) level;
@@ -43,7 +43,7 @@ public class WarpDrive {
 
         if (targetLevel == null) {
             player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
-            return;
+            return false;
         }
 
         Vec3 oldPos = player.position();
@@ -58,7 +58,7 @@ public class WarpDrive {
                 64
         );
 
-        teleport(player, targetLevel, newPos);
+        boolean warped = teleport(player, targetLevel, newPos);
 
         NetworkEngine.sendToTracking(
                 new S2CPacketEffect(true, (int) newPos.x, (int) newPos.y, (int) newPos.z),
@@ -76,13 +76,29 @@ public class WarpDrive {
         }
 
         player.causeFoodExhaustion((float) calculateExhaustion(player.level().getDifficulty(), distance));
+        return warped;
     }
 
-    private static void teleport(Player player, ServerLevel level, Vec3 pos) {
-        performTeleport(player, level, pos.x, pos.y, pos.z, player.getYRot(), player.getXRot());
+    public static int experienceCost(Player player, GlobalPos target) {
+        if (player.getAbilities().instabuild)
+            return 0;
+        boolean sameDim = player.level().dimension().equals(target.dimension());
+        return sameDim ? Database.experienceCost : Database.experienceCost * Database.CROSS_DIMENSION_EXPERIENCE_MULTIPLIER;
     }
 
-    private static void performTeleport(
+    public static int totalExperience(Player player) {
+        int level = player.experienceLevel;
+        double points = level <= 16 ? level * level + 6 * level
+                : level <= 31 ? 2.5 * level * level - 40.5 * level + 360
+                : 4.5 * level * level - 162.5 * level + 2220;
+        return (int) Math.min(Integer.MAX_VALUE, points + Math.round(player.experienceProgress * player.getXpNeededForNextLevel()));
+    }
+
+    private static boolean teleport(Player player, ServerLevel level, Vec3 pos) {
+        return performTeleport(player, level, pos.x, pos.y, pos.z, player.getYRot(), player.getXRot());
+    }
+
+    private static boolean performTeleport(
             Player player,
             ServerLevel level,
             double x,
@@ -95,7 +111,7 @@ public class WarpDrive {
 
         if (!Level.isInSpawnableBounds(blockPos)) {
             player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
-            return;
+            return false;
         }
 
         float yRot = Mth.wrapDegrees(yaw);
@@ -104,7 +120,9 @@ public class WarpDrive {
         if (player.teleportTo(level, x, y, z, EnumSet.noneOf(RelativeMovement.class), yRot, xRot)) {
             player.setDeltaMovement(player.getDeltaMovement().multiply(1.0, 0.0, 1.0));
             player.setOnGround(true);
+            return true;
         }
+        return false;
     }
 
     private static double calculateExhaustion(Difficulty difficulty, double distance) {

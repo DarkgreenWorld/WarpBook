@@ -19,11 +19,12 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.function.Function;
 
 public class Database
 {
 	public static final String MOD_ID = "warp_book";
-	public static final String VERSION = "1.21";
+	public static final String VERSION = "1.20.1";
 	public static final String NAME = "Warp Book";
 
 	public static WarpDrive warpDrive = new WarpDrive();
@@ -35,21 +36,31 @@ public class Database
 	public static double distanceCoefficient = 1/256d;
 	public static boolean deathPagesEnabled = true;
 	public static boolean onlyOwnerTakesPages = false;
+	public static boolean onlyOpsCopyHyperPages = true;
+	public static int experienceCost = 0;
 	public static final boolean WARPING_POTION_TEST = false;
+
+	public static final int OPERATOR_PERMISSION_LEVEL = 2;
+	public static final int WAYPOINTS_PER_LIST_PAGE = 8;
+	public static final int CROSS_DIMENSION_EXPERIENCE_MULTIPLIER = 3;
 
 	public static final String CONFIG_EXHAUSTION_COEFFICIENT = "exhaustionCoefficient";
 	public static final String CONFIG_DEATH_PAGES_ENABLED = "deathPagesEnabled";
 	public static final String CONFIG_ONLY_OWNER_TAKES_PAGES = "onlyOwnerTakesPages";
+	public static final String CONFIG_ONLY_OPS_COPY_HYPER_PAGES = "onlyOpsCopyHyperPages";
+	public static final String CONFIG_EXPERIENCE_COST = "experienceCost";
 
 	public static final String ITEM_NAME_WARP_BOOK = "warp_book";
 	public static final String ITEM_NAME_WARP_PAGE_LOCATION = "warp_page_location";
 	public static final String ITEM_NAME_WARP_PAGE_UNBOUND = "warp_page_unbound";
 	public static final String ITEM_NAME_WARP_PAGE_PLAYER = "warp_page_player";
 	public static final String ITEM_NAME_WARP_PAGE_DEATHLY = "warp_page_deathly";
+	public static final String ITEM_NAME_WARP_PAGE_HYPER = "warp_page_hyper";
 	public static final String ITEM_NAME_WARP_QUILL = "warp_quill";
 
 	public static final String BLOCK_NAME_WARP_LECTERN = "warp_lectern";
 	public static final String BLOCK_NAME_WARP_SCRIBING_TABLE = "warp_scribing_table";
+	public static final String BLOCK_NAME_WARP_PAD = "warp_pad";
 
 	public static final String POTION_NAME_WARPING = "warping";
 	public static final String EFFECT_NAME_WARPING = "warping";
@@ -65,10 +76,11 @@ public class Database
 	public static final String TAG_INVENTORY = "Inventory";
 	public static final String TAG_WARP_BOOK_DEATHLY = "warp_book_deathly";
 	public static final String TAG_NAME_IN_BOOK = "name_in_book";
-    // Registration.DataComponentRegistry.TARGET_POSITION
-    public static final String TAG_TARGET_POS = "target_coordinates";
-    // Registration.DataComponentRegistry.TARGET_UUID
-    public static final String TAG_TARGET_UUID = "target_player_uuid";
+	// Registration.DataComponentRegistry.TARGET_POSITION
+	public static final String TAG_TARGET_POS = "target_coordinates";
+	// Registration.DataComponentRegistry.TARGET_UUID
+	public static final String TAG_TARGET_UUID = "target_player_uuid";
+	public static final String TAG_TARGET_WAYPOINT = "target_waypoint";
 	public static final String LEGACY_TAG_WARP_BOOK_CONTENT = "warp_book_content";
 	public static final String LEGACY_TAG_RESPAWNS = "Respawns";
 	public static final String LEGACY_TAG_NAME_IN_BOOK = "NameInBook";
@@ -91,6 +103,7 @@ public class Database
 	public static final String GUI_TEXT_DO_WARP = rl("gui.text.do_warp").toLanguageKey();
 	public static final String GUI_TEXT_WARP_LECTERN_DO_WARP = rl("gui.text.warp_lectern.do_warp").toLanguageKey();
 	public static final String GUI_TEXT_WARP_BOOK_TOOLTIP = rl("gui.tooltip_warp_book").toLanguageKey();
+	public static final String GUI_TEXT_WARPING_POTION_TOOLTIP = rl("gui.tooltip_warping_potion").toLanguageKey();
 	public static final String GUI_TEXT_TAKE_BOOK = "lectern.take_book";
 	public static final String GUI_TEXT_PAGE_INDICATOR = "book.pageIndicator";
 
@@ -99,11 +112,24 @@ public class Database
 	public static final String MESSAGE_ERROR_INVALID_POSITION = rl("message.error.invalid_position").toLanguageKey();
 	public static final String MESSAGE_ERROR_INVALID_PLAYER = rl("message.error.invalid_player").toLanguageKey();
 	public static final String MESSAGE_ERROR_PLAYER_NOTFOUND = rl("message.error.player_notfound").toLanguageKey();
+	public static final String MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE = rl("message.error.not_enough_experience").toLanguageKey();
+
+	public static final String HELP_NO_WAYPOINTS_FOUND = rl("help.nowaypointsfound").toLanguageKey();
+	public static final String HELP_NO_PLAYER_SPECIFIED = rl("help.noplayerspecified").toLanguageKey();
+	public static final String HELP_WAYPOINT_DOES_NOT_EXIST = rl("help.waypointdoesnotexist").toLanguageKey();
+	public static final String HELP_WAYPOINT_DELETE = rl("help.waypointdelete").toLanguageKey();
+	public static final String HELP_NOT_A_WAYPOINT = rl("help.notawaypoint").toLanguageKey();
+	public static final String HELP_WAYPOINT_CREATED = rl("help.waypointcreated").toLanguageKey();
+	public static final String HELP_WAYPOINT_LIST_PAGE = rl("help.waypointlist.page").toLanguageKey();
+	public static final String HELP_WAYPOINT_LIST_ENTRY = rl("help.waypointlist.entry").toLanguageKey();
 
 	public static final String SAVED_DATA_FILE_NAME = rl("saved_data").toDebugFileName();
+	public static final String SAVED_DATA_WAYPOINTS_FILE_NAME = rl("waypoints").toDebugFileName();
+	public static final String SAVED_DATA_WAYPOINTS = "waypoints";
 	public static final String SAVED_DATA_INFO_LIST = "info_list";
 	public static final String SAVED_DATA_UUID = "uuid";
 	public static final String SAVED_DATA_POSITION = "pos";
+	public static final String SAVED_DATA_DESCRIPTION = "description";
 
 	@Contract("_ -> new")
 	public static @NotNull ResourceLocation rl(@NotNull String str)
@@ -122,24 +148,60 @@ public class Database
 				{
 					properties.load(reader);
 				}
-			String value = properties.getProperty(CONFIG_ONLY_OWNER_TAKES_PAGES);
-			if (value == null)
+			int loaded = properties.size();
+
+			Function<String, Boolean> parseBoolean = value -> value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") ? Boolean.valueOf(value) : null;
+			onlyOwnerTakesPages = readConfig(properties, file, CONFIG_ONLY_OWNER_TAKES_PAGES, onlyOwnerTakesPages, parseBoolean);
+			onlyOpsCopyHyperPages = readConfig(properties, file, CONFIG_ONLY_OPS_COPY_HYPER_PAGES, onlyOpsCopyHyperPages, parseBoolean);
+			deathPagesEnabled = readConfig(properties, file, CONFIG_DEATH_PAGES_ENABLED, deathPagesEnabled, parseBoolean);
+			exhaustionCoefficient = readConfig(properties, file, CONFIG_EXHAUSTION_COEFFICIENT, exhaustionCoefficient, value ->
 			{
-				properties.setProperty(CONFIG_ONLY_OWNER_TAKES_PAGES, String.valueOf(onlyOwnerTakesPages));
+				double coefficient = Double.parseDouble(value);
+				return Double.isFinite(coefficient) && coefficient >= 0 ? coefficient : null;
+			});
+			experienceCost = readConfig(properties, file, CONFIG_EXPERIENCE_COST, experienceCost, value ->
+			{
+				int cost = Integer.parseInt(value);
+				return cost >= 0 ? cost : null;
+			});
+
+			// Only missing settings trigger a write so a file with every key is never rewritten
+			if (properties.size() > loaded)
+			{
 				Files.createDirectories(configDir);
 				try (Writer writer = Files.newBufferedWriter(file))
 				{
 					properties.store(writer, NAME);
 				}
 			}
-			else if (value.trim().equalsIgnoreCase("true") || value.trim().equalsIgnoreCase("false"))
-				onlyOwnerTakesPages = Boolean.parseBoolean(value.trim());
-			else
-				LogManager.getLogger(MOD_ID).warn("{} in {} must be true or false, not {}, using {}", CONFIG_ONLY_OWNER_TAKES_PAGES, file, value, onlyOwnerTakesPages);
 		}
 		catch (IOException | IllegalArgumentException e)
 		{
 			LogManager.getLogger(MOD_ID).warn("Could not load {}", file, e);
 		}
+	}
+
+	// A missing key gets its default written back and a value the parser rejects keeps the default
+	private static <T> T readConfig(@NotNull Properties properties, @NotNull Path file, @NotNull String key, @NotNull T fallback, @NotNull Function<String, T> parser)
+	{
+		String value = properties.getProperty(key);
+		if (value == null)
+		{
+			properties.setProperty(key, String.valueOf(fallback));
+			return fallback;
+		}
+
+		T parsed;
+		try
+		{
+			parsed = parser.apply(value.trim());
+		}
+		catch (NumberFormatException e)
+		{
+			parsed = null;
+		}
+		if (parsed == null)
+			LogManager.getLogger(MOD_ID).warn("{} in {} cannot be {}, using {}", key, file, value, fallback);
+		return parsed == null ? fallback : parsed;
 	}
 }

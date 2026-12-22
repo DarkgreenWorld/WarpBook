@@ -31,7 +31,6 @@ public class WarpingMobEffect extends MobEffect
 		super(MobEffectCategory.HARMFUL, WarpColors.POTION.getColor());
 	}
 
-	// Runs when the effect starts or is renewed, like vanilla absorption in 1.20.1, the view distortion is a hidden nausea lasting as long
 	@Override
 	public void addAttributeModifiers(@NotNull LivingEntity entity, @NotNull AttributeMap attributes, int amplifier)
 	{

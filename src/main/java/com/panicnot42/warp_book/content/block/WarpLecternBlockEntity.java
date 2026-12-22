@@ -38,7 +38,6 @@ public class WarpLecternBlockEntity extends BlockEntity implements Nameable
 {
 	private ItemStack book = new ItemStack(Registration.ItemRegistry.WARP_BOOK.get());
 	private final NonNullList<UUID> owners = NonNullList.withSize(54, Util.NIL_UUID);
-	// The page of the warp list, turned by whoever reads the lectern
 	private int page;
 	private @Nullable Component name;
 
@@ -58,7 +57,6 @@ public class WarpLecternBlockEntity extends BlockEntity implements Nameable
 		return ItemStack.EMPTY;
 	}
 
-	// With the rule on, a slot holding another player's page cannot be touched
 	public boolean isLocked(int slot, @NotNull Player player)
 	{
 		UUID owner = owners.get(slot);
@@ -107,7 +105,6 @@ public class WarpLecternBlockEntity extends BlockEntity implements Nameable
 		return Mth.floor(progress * 14.0F) + 1;
 	}
 
-	// The loot table copies the book and the owners into the item's BlockEntityTag, placing the item loads them back here
 	@Override
 	public void load(@NotNull CompoundTag tag)
 	{
@@ -130,7 +127,6 @@ public class WarpLecternBlockEntity extends BlockEntity implements Nameable
 			tag.putString(Database.TAG_CUSTOM_NAME, Component.Serializer.toJson(name));
 	}
 
-	// An anvil name given to the warp lectern item, shown as the title of both screens
 	@Override
 	public @NotNull Component getName()
 	{

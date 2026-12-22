@@ -36,7 +36,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-// Shapes, redstone and comparator copy the vanilla lectern, without being one for villagers or other mods
 public class WarpLecternBlock extends HorizontalDirectionalBlock implements EntityBlock
 {
 	public WarpLecternBlock(Properties properties)
@@ -141,7 +140,6 @@ public class WarpLecternBlock extends HorizontalDirectionalBlock implements Enti
 		return level.getBlockEntity(pos) instanceof WarpLecternBlockEntity lectern ? lectern.getRedstoneSignal() : 0;
 	}
 
-	// Same odds as the vanilla lectern, vanilla keeps them per block so a copy of the properties is not enough
 	@Override
 	public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction)
 	{
@@ -160,7 +158,7 @@ public class WarpLecternBlock extends HorizontalDirectionalBlock implements Enti
 		return new WarpLecternBlockEntity(pos, state);
 	}
 
-	// The pages were already loaded from the item, pages that came from crafting have no owner yet and go to whoever places the lectern
+	// Pages loaded from a crafted item have no owner yet so the player who places the lectern gets them
 	@Override
 	public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack)
 	{

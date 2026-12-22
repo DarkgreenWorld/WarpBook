@@ -4,6 +4,7 @@
   "warp_book.item.warp_page_unbound": "순간이동 페이지 연결 해제",
   "warp_book.item.warp_page_location": "순간이동 페이지 연결",
   "warp_book.item.warp_page_player": "플레이어 페이지",
+  "warp_book.item.warp_page_hyper": "하이퍼 순간이동 페이지",
   "warp_book.item.warp_page_deathly": "죽음의 순간이동 페이지",
 
   "warp_book.creative_tab.title": "순간이동의 책",

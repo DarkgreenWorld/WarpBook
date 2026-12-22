@@ -10,11 +10,13 @@ package com.panicnot42.warp_book.content.network.packet;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.block.WarpLecternBlockEntity;
 import com.panicnot42.warp_book.content.core.IDeclareWarp;
+import com.panicnot42.warp_book.content.core.WarpDrive;
 import com.panicnot42.warp_book.content.item.WarpBookItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -79,10 +81,14 @@ public class C2SWarpPacket
                     if (page.getItem() instanceof IDeclareWarp warp)
                     {
                         GlobalPos pos = warp.getWaypoint(target, page);
-                        if (pos != null)
-                        {
-                            Database.warpDrive.processWarp(target, pos);
-                        }
+                        if (pos == null)
+                            return;
+                        // The experience is taken only once the player has really moved
+                        int cost = WarpDrive.experienceCost(target, pos);
+                        if (cost > WarpDrive.totalExperience(target))
+                            target.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost));
+                        else if (Database.warpDrive.processWarp(target, pos) && cost > 0)
+                            target.giveExperiencePoints(-cost);
                     }
                 }
             }

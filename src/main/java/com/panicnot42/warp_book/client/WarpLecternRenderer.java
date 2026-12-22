@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.NotNull;
 
-// Same transforms as vanilla LecternRenderer, used for warp lecterns and in place of it for vanilla lecterns
+// Uses the vanilla LecternRenderer transforms for warp lecterns and replaces it for vanilla lecterns
 public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity>
 {
 	private static final Material WARP_LECTERN_BOOK = new Material(TextureAtlas.LOCATION_BLOCKS, Database.rl("block/warp_lectern_book"));

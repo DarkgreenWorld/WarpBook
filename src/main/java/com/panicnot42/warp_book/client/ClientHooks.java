@@ -25,11 +25,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-// Everything that touches client only classes, so a dedicated server never loads Minecraft or any Screen
 public final class ClientHooks
 {
 	private static boolean warpingVision;
-	// Which vanilla lecterns hold a warp book, and when each one was last asked about
 	private static final Set<BlockPos> warpBookLecterns = new HashSet<>();
 	private static final Map<BlockPos, Long> lecternQueries = new HashMap<>();
 	private static @Nullable Level lecternLevel;
@@ -41,18 +39,16 @@ public final class ClientHooks
 			minecraft.setScreen(new GuiBook(minecraft.player, book, lecternPos, page));
 	}
 
-	// Called every client tick, shows the inverted view vanilla uses when spectating an enderman
 	public static void tickWarpingVision()
 	{
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean warping = minecraft.player != null && minecraft.player.hasEffect(Registration.MobEffectRegistry.WARPING.get());
-		// GameRenderer.loadEffect is private, an enderman handed to the public checkEntityPostEffect loads the same shader
+		// GameRenderer.loadEffect is private
 		if (warping != warpingVision)
 			minecraft.gameRenderer.checkEntityPostEffect(warping ? new EnderMan(EntityType.ENDERMAN, minecraft.level) : minecraft.getCameraEntity());
 		warpingVision = warping;
 	}
 
-	// An empty lectern is forgotten so its next book is asked about at once, otherwise asks again every five seconds
 	public static boolean isWarpBookOnLectern(BlockPos pos, boolean hasBook)
 	{
 		Level level = Minecraft.getInstance().level;

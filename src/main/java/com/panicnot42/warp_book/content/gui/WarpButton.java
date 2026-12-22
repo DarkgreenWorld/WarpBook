@@ -45,7 +45,7 @@ public class WarpButton extends Button
             
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 
-            // 参数含义：纹理, x, y, u, v, 宽度, 高度, 纹理内宽度(200), 纹理内高度(20), 边框大小(2)
+            //纹理, x, y, u, v, 宽度, 高度, 纹理内宽度(200), 纹理内高度(20), 边框大小(2)
             int i = this.getTextureY();
             guiGraphics.blitWithBorder(WIDGETS_LOCATION, this.getX(), this.getY(), 0, i, this.width, this.height, 200, 20, 2);
 

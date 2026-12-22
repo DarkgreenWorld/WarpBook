@@ -9,9 +9,12 @@
 package com.panicnot42.warp_book.registration;
 
 import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Function3;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.block.WarpLecternBlock;
 import com.panicnot42.warp_book.content.block.WarpLecternBlockEntity;
+import com.panicnot42.warp_book.content.block.WarpPadBlock;
+import com.panicnot42.warp_book.content.block.WarpPadBlockEntity;
 import com.panicnot42.warp_book.content.block.WarpScribingTableBlock;
 import com.panicnot42.warp_book.content.block.WarpScribingTableBlockEntity;
 //import com.panicnot42.warp_book.content.crafting.WarpPageCloningRecipe;
@@ -26,6 +29,7 @@ import com.panicnot42.warp_book.content.item.DeathlyWarpPageItem;
 import com.panicnot42.warp_book.content.item.UnboundWarpPageItem;
 import com.panicnot42.warp_book.content.item.WarpBookItem;
 import com.panicnot42.warp_book.content.item.WarpPageItem;
+import com.panicnot42.warp_book.warps.WarpHyper;
 import com.panicnot42.warp_book.warps.WarpLocus;
 import com.panicnot42.warp_book.warps.WarpPlayer;
 import net.minecraft.core.registries.Registries;
@@ -68,7 +72,6 @@ import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -82,6 +85,9 @@ public class Registration {
 
         public static final RegistryObject<WarpScribingTableBlock> WARP_SCRIBING_TABLE = BLOCKS.register(Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
                 () -> new WarpScribingTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+
+        public static final RegistryObject<WarpPadBlock> WARP_PAD = BLOCKS.register(Database.BLOCK_NAME_WARP_PAD,
+                () -> new WarpPadBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
 
         public static void init(final IEventBus modEventBus) {
             BLOCKS.register(modEventBus);
@@ -101,6 +107,9 @@ public class Registration {
 
         public static final RegistryObject<WarpPageItem> WARP_PAGE_ITEM_PLAYER = ITEMS.register(Database.ITEM_NAME_WARP_PAGE_PLAYER, 
                 () -> new WarpPageItem(new Item.Properties()).setWarp(new WarpPlayer()).setCloneable(false));
+
+        public static final RegistryObject<WarpPageItem> WARP_PAGE_ITEM_HYPER = ITEMS.register(Database.ITEM_NAME_WARP_PAGE_HYPER,
+                () -> new WarpPageItem(new Item.Properties()).setWarp(new WarpHyper()).setCloneable(true));
         
         public static final RegistryObject<DeathlyWarpPageItem> WARP_PAGE_ITEM_DEATHLY = ITEMS.register(Database.ITEM_NAME_WARP_PAGE_DEATHLY, 
                 () -> new DeathlyWarpPageItem(new Item.Properties()));
@@ -113,6 +122,9 @@ public class Registration {
 
         public static final RegistryObject<BlockItem> WARP_LECTERN = ITEMS.register(Database.BLOCK_NAME_WARP_LECTERN,
                 () -> new BlockItem(BlockRegistry.WARP_LECTERN.get(), new Item.Properties()));
+
+        public static final RegistryObject<BlockItem> WARP_PAD = ITEMS.register(Database.BLOCK_NAME_WARP_PAD,
+                () -> new BlockItem(BlockRegistry.WARP_PAD.get(), new Item.Properties()));
 
         public interface IMustBeAddedToCreative {
             boolean addToCreative();
@@ -131,6 +143,9 @@ public class Registration {
 
         public static final RegistryObject<BlockEntityType<WarpScribingTableBlockEntity>> WARP_SCRIBING_TABLE = BLOCK_ENTITY_TYPES.register(Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
                 () -> BlockEntityType.Builder.of(WarpScribingTableBlockEntity::new, BlockRegistry.WARP_SCRIBING_TABLE.get()).build(null));
+
+        public static final RegistryObject<BlockEntityType<WarpPadBlockEntity>> WARP_PAD = BLOCK_ENTITY_TYPES.register(Database.BLOCK_NAME_WARP_PAD,
+                () -> BlockEntityType.Builder.of(WarpPadBlockEntity::new, BlockRegistry.WARP_PAD.get()).build(null));
 
         public static void init(final IEventBus modEventBus) {
             BLOCK_ENTITY_TYPES.register(modEventBus);
@@ -209,24 +224,25 @@ public class Registration {
                 () -> serializer(RecipeSerializer.SHAPED_RECIPE, WarpShapedRecipe::new, recipe -> recipe.warpingPotionTest));
 
         public static final RegistryObject<RecipeSerializer<WarpShapelessRecipe>> SHAPELESS = RECIPE_SERIALIZERS.register(Database.RECIPE_NAME_SHAPELESS,
-                () -> serializer(RecipeSerializer.SHAPELESS_RECIPE, WarpShapelessRecipe::new, recipe -> recipe.warpingPotionTest));
+                () -> serializer(RecipeSerializer.SHAPELESS_RECIPE, (recipe, warpingPotionTest, deathPagesEnabled) -> new WarpShapelessRecipe(recipe, warpingPotionTest), recipe -> recipe.warpingPotionTest));
 
         /*
         public static final RegistryObject<RecipeSerializer<WarpPageCloningRecipe>> PAGE_CLONING = RECIPE_SERIALIZERS.register(Database.RECIPE_NAME_PAGE_CLONING,
                 () -> new SimpleCraftingRecipeSerializer<>(WarpPageCloningRecipe::new));
         */
 
-        // The vanilla serializer reads the recipe, this one adds the optional warping_potion_test field
-        private static <V extends Recipe<?>, T extends V> RecipeSerializer<T> serializer(RecipeSerializer<V> vanilla, BiFunction<V, Optional<Boolean>, T> factory, Function<T, Optional<Boolean>> warpingPotionTest) {
+        // The vanilla serializer reads the recipe and this one adds the optional switch fields
+        private static <V extends Recipe<?>, T extends V> RecipeSerializer<T> serializer(RecipeSerializer<V> vanilla, Function3<V, Optional<Boolean>, Optional<Boolean>, T> factory, Function<T, Optional<Boolean>> warpingPotionTest) {
             return new RecipeSerializer<>() {
                 @Override
                 public @NotNull T fromJson(@NotNull ResourceLocation id, @NotNull JsonObject json) {
-                    return factory.apply(vanilla.fromJson(id, json), json.has("warping_potion_test") ? Optional.of(GsonHelper.getAsBoolean(json, "warping_potion_test")) : Optional.empty());
+                    return factory.apply(vanilla.fromJson(id, json), optionalBoolean(json, "warping_potion_test"), optionalBoolean(json, "death_pages_enabled"));
                 }
 
+                // Only the server gates death pages so the client copy of the recipe omits death_pages_enabled
                 @Override
                 public T fromNetwork(@NotNull ResourceLocation id, @NotNull FriendlyByteBuf buf) {
-                    return factory.apply(vanilla.fromNetwork(id, buf), buf.readOptional(FriendlyByteBuf::readBoolean));
+                    return factory.apply(vanilla.fromNetwork(id, buf), buf.readOptional(FriendlyByteBuf::readBoolean), Optional.empty());
                 }
 
                 @Override
@@ -235,6 +251,10 @@ public class Registration {
                     buf.writeOptional(warpingPotionTest.apply(recipe), FriendlyByteBuf::writeBoolean);
                 }
             };
+        }
+
+        private static Optional<Boolean> optionalBoolean(@NotNull JsonObject json, @NotNull String key) {
+            return json.has(key) ? Optional.of(GsonHelper.getAsBoolean(json, key)) : Optional.empty();
         }
 
         public static void init(final IEventBus modEventBus) {
