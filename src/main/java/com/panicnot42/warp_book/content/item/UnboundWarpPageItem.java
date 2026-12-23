@@ -67,7 +67,7 @@ public class UnboundWarpPageItem extends WarpItem
 		else
 		{
 			if (level.isClientSide())
-				ClientHooks.openWaypointNameGui(player, usedHand);
+				ClientHooks.openLocationNameGui(player, usedHand);
 		}
 
 		return InteractionResultHolder.success(stack);
