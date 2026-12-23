@@ -1,16 +1,22 @@
 {
 	"parent": "minecraft:recipes/root",
 	"criteria": {
-		"has_end_rod": {
+			"has_warp_page_recipe":{
+				"trigger": "minecraft:recipe_unlocked",
+				"conditions": {
+					"recipe":"warp_book:warp_page_unbound"
+				}
+			},
+		"has_popped_chorus_fruit": {
 			"trigger": "minecraft:inventory_changed",
 			"conditions": {
 				"items": [
-					{"items": ["minecraft:end_rod"]}
+					{"items": ["minecraft:popped_chorus_fruit"]}
 				]
 			}
 		}
 	},
-	"requirements": [["has_end_rod"]],
+	"requirements": [["has_popped_chorus_fruit"],["has_warp_page_recipe"]],
 	"rewards": {
 		"recipes": ["warp_book:warp_pad"]
 	}

@@ -9,11 +9,13 @@ package com.panicnot42.warp_book.content.block;
 
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.core.WarpColors;
+import com.panicnot42.warp_book.content.core.WarpDrive;
 import com.panicnot42.warp_book.content.item.WarpItem;
 import com.panicnot42.warp_book.content.item.WarpPageItem;
 import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySelector;
@@ -93,8 +95,11 @@ public class WarpPadBlock extends Block implements EntityBlock
 			// The portal cooldown keeps a page that fails from repeating its message every tick
 			player.setPortalCooldown();
 			GlobalPos target = item.getWaypoint(player, pad.getPage());
-			if (target != null)
-				Database.warpDrive.processWarp(player, target);
+			int cost = WarpDrive.experienceCost(player, target);
+			if (cost > WarpDrive.totalExperience(player))
+				player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost));
+			else if (Database.warpDrive.processWarp(player, target) && cost > 0)
+				player.giveExperiencePoints(-cost);
 		}
 	}
 

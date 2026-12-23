@@ -42,9 +42,10 @@ public class WarpDrive
 		S2CPacketEffect oldDim = new S2CPacketEffect(false, (int)player.getX(), (int)player.getY(), (int)player.getZ());
 		S2CPacketEffect newDim = new S2CPacketEffect(true, globalPos.pos().getX(), globalPos.pos().getY(), globalPos.pos().getZ());
 		Vec3 oldPoint = player.position();
-		
+
 		boolean sameDim = level.dimension().equals(globalPos.dimension());
 		boolean warped = false;
+		double distance;
 		
 		if (!level.isClientSide())
 		{
@@ -63,16 +64,12 @@ public class WarpDrive
 			}
 		}
 
-		double dx = globalPos.pos().getCenter().x - oldPoint.x;
-		double dy = globalPos.pos().getCenter().y - oldPoint.y;
-		double dz = globalPos.pos().getCenter().z - oldPoint.z;
-		double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
-		if(!sameDim)
+		if(!sameDim) {
 			distance = Double.POSITIVE_INFINITY;
+		} else {
+			distance = oldPoint.distanceTo(globalPos.pos().getCenter());
+		}
 
-
-		//Update player
 		player.causeFoodExhaustion((float)calculateExhaustion(player.level().getDifficulty(), distance));
 		return warped;
 	}
@@ -146,15 +143,15 @@ public class WarpDrive
 		distance = Mth.clamp(distance, Database.minExhaustionDistance, Database.maxExhaustionDistance);
 		double distanceFactor = distance * Database.distanceCoefficient;
 		
-		float scaleFactor = switch (difficultySetting)
+		double scale = switch (difficultySetting)
 		{
-            case EASY -> 1.0f;
-            case NORMAL -> 1.5f;
-            case HARD -> 2.0f;
-            case PEACEFUL -> 0.0f;
+            case EASY -> 1.0d;
+            case NORMAL -> 1.5d;
+            case HARD -> 2.0d;
+            case PEACEFUL -> 0.0d;
         };
 
-        return Database.exhaustionCoefficient * scaleFactor * distanceFactor;
+        return Database.exhaustionCoefficient * scale * distanceFactor;
 	}
 	
 }

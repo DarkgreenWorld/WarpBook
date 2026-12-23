@@ -24,19 +24,19 @@ import java.util.function.Function;
 public class Database
 {
 	public static final String MOD_ID = "warp_book";
-	public static final String VERSION = "1.21";
+	public static final String VERSION = "1.20.1";
 	public static final String NAME = "Warp Book";
 
 	public static WarpDrive warpDrive = new WarpDrive();
 
-	public static double exhaustionCoefficient =  0.d;
+	public static double exhaustionCoefficient =  0.5d;
 	public static double minExhaustionDistance = 256.d;
 	public static double maxExhaustionDistance = 16384.d;
 	public static double distanceCoefficient = 1/256d;
 	public static boolean deathPagesEnabled = true;
 	public static boolean onlyOwnerTakesPages = false;
 	public static boolean onlyOpsCopyHyperPages = true;
-	public static int experienceCost = 0;
+	public static int experienceCost = 7;
 	// This test switch enables warping potion brewing and swaps in the recipes marked for it
 	public static final boolean WARPING_POTION_TEST = false;
 
@@ -155,9 +155,8 @@ public class Database
 			int loaded = properties.size();
 
 			Function<String, Boolean> parseBoolean = value -> value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false") ? Boolean.valueOf(value) : null;
-			onlyOwnerTakesPages = readConfig(properties, file, CONFIG_ONLY_OWNER_TAKES_PAGES, onlyOwnerTakesPages, parseBoolean);
-			onlyOpsCopyHyperPages = readConfig(properties, file, CONFIG_ONLY_OPS_COPY_HYPER_PAGES, onlyOpsCopyHyperPages, parseBoolean);
 			deathPagesEnabled = readConfig(properties, file, CONFIG_DEATH_PAGES_ENABLED, deathPagesEnabled, parseBoolean);
+			onlyOpsCopyHyperPages = readConfig(properties, file, CONFIG_ONLY_OPS_COPY_HYPER_PAGES, onlyOpsCopyHyperPages, parseBoolean);
 			exhaustionCoefficient = readConfig(properties, file, CONFIG_EXHAUSTION_COEFFICIENT, exhaustionCoefficient, value ->
 			{
 				double coefficient = Double.parseDouble(value);
@@ -168,6 +167,7 @@ public class Database
 				int cost = Integer.parseInt(value);
 				return cost >= 0 ? cost : null;
 			});
+			onlyOwnerTakesPages = readConfig(properties, file, CONFIG_ONLY_OWNER_TAKES_PAGES, onlyOwnerTakesPages, parseBoolean);
 
 			// Only missing settings trigger a write so a file with every key is never rewritten
 			if (properties.size() > loaded)
