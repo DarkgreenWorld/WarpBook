@@ -50,13 +50,22 @@ public class WarpDrive {
         Vec3 newPos = globalPos.pos().getCenter();
 
         NetworkEngine.sendToTracking(
-                new S2CPacketEffect(false, (int) oldPos.x, (int) oldPos.y, (int) oldPos.z),
+                new S2CPacketEffect(false, (float)oldPos.x, (float)oldPos.y, (float)oldPos.z),
                 currentLevel,
                 BlockPos.containing(oldPos),
                 64
         );
 
         boolean sameDim = currentLevel.dimension().equals(globalPos.dimension());
+        boolean warped = teleport(player, targetLevel, newPos);
+
+        NetworkEngine.sendToTracking(
+                new S2CPacketEffect(true, (float)newPos.x, (float)newPos.y, (float)newPos.z),
+                targetLevel,
+                BlockPos.containing(newPos),
+                64
+        );
+
         double distance;
 
         if (sameDim) {
@@ -64,15 +73,6 @@ public class WarpDrive {
         } else {
             distance = Double.POSITIVE_INFINITY;
         }
-
-        boolean warped = teleport(player, targetLevel, newPos);
-
-        NetworkEngine.sendToTracking(
-                new S2CPacketEffect(true, (int) newPos.x, (int) newPos.y, (int) newPos.z),
-                targetLevel,
-                BlockPos.containing(newPos),
-                64
-        );
 
         player.causeFoodExhaustion((float) calculateExhaustion(player.level().getDifficulty(), distance));
         return warped;

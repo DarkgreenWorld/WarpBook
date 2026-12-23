@@ -38,6 +38,7 @@ public class Database
 	public static boolean onlyOwnerTakesPages = false;
 	public static boolean onlyOpsCopyHyperPages = true;
 	public static int experienceCost = 7;
+	public static float warpPadCountdown = 0.5f;
 	public static final boolean WARPING_POTION_TEST = false;
 
 	public static final int OPERATOR_PERMISSION_LEVEL = 2;
@@ -49,6 +50,7 @@ public class Database
 	public static final String CONFIG_ONLY_OWNER_TAKES_PAGES = "onlyOwnerTakesPages";
 	public static final String CONFIG_ONLY_OPS_COPY_HYPER_PAGES = "onlyOpsCopyHyperPages";
 	public static final String CONFIG_EXPERIENCE_COST = "experienceCost";
+	public static final String CONFIG_WARP_PAD_COUNTDOWN = "warpPadCountdown";
 
 	public static final String ITEM_NAME_WARP_BOOK = "warp_book";
 	public static final String ITEM_NAME_WARP_PAGE_LOCATION = "warp_page_location";
@@ -162,6 +164,11 @@ public class Database
 			{
 				int cost = Integer.parseInt(value);
 				return cost >= 0 ? cost : null;
+			});
+			warpPadCountdown = readConfig(properties, file, CONFIG_WARP_PAD_COUNTDOWN, warpPadCountdown, value ->
+			{
+				float seconds = Float.parseFloat(value);
+				return seconds >= 0 && seconds <= Integer.MAX_VALUE / 20 ? seconds : null;
 			});
 			onlyOwnerTakesPages = readConfig(properties, file, CONFIG_ONLY_OWNER_TAKES_PAGES, onlyOwnerTakesPages, parseBoolean);
 

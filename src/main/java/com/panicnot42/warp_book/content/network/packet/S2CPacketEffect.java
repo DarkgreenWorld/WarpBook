@@ -27,21 +27,21 @@ import java.util.function.Supplier;
 
 import org.jetbrains.annotations.NotNull;
 
-public record S2CPacketEffect(boolean enter, int x, int y, int z) {
+public record S2CPacketEffect(boolean enter, float x, float y, float z) {
 
     public static void encode(S2CPacketEffect msg, FriendlyByteBuf buf) {
         buf.writeBoolean(msg.enter);
-        buf.writeInt(msg.x);
-        buf.writeInt(msg.y);
-        buf.writeInt(msg.z);
+        buf.writeFloat(msg.x);
+        buf.writeFloat(msg.y);
+        buf.writeFloat(msg.z);
     }
 
     public static S2CPacketEffect decode(FriendlyByteBuf buf) {
         return new S2CPacketEffect(
                 buf.readBoolean(),
-                buf.readInt(),
-                buf.readInt(),
-                buf.readInt()
+                buf.readFloat(),
+                buf.readFloat(),
+                buf.readFloat()
         );
     }
 
@@ -75,9 +75,9 @@ public record S2CPacketEffect(boolean enter, int x, int y, int z) {
                         msg.x,
                         msg.y + rand.nextDouble() * 2,
                         msg.z,
-                        rand.nextDouble() / 10 - 0.05,
+                        (rand.nextDouble() / 10) - 0.05,
                         0,
-                        rand.nextDouble() / 10 - 0.05);
+                        (rand.nextDouble() / 10) - 0.05);
             }
             level.playSound(player, player.getX(), player.getY(), player.getZ(),
                     Registration.SoundRegistry.ARRIVE.get(),
@@ -85,9 +85,9 @@ public record S2CPacketEffect(boolean enter, int x, int y, int z) {
         } else {
             for (int i = 0; i < particles; i++) {
                 level.addParticle(ParticleTypes.PORTAL,
-                        msg.x + 0.5,
+                        msg.x,
                         msg.y + rand.nextDouble() * 2,
-                        msg.z + 0.5,
+                        msg.z,
                         rand.nextDouble() - 0.5,
                         rand.nextDouble() - 0.5,
                         rand.nextDouble() - 0.5);
