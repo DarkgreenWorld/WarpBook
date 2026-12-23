@@ -55,7 +55,7 @@ public final class ClientHooks
 		Minecraft.getInstance().setScreen(new GuiBook(player, book, lecternPos, page));
 	}
 
-	public static void openWaypointNameGui(Player player, InteractionHand usedHand)
+	public static void openLocationNameGui(Player player, InteractionHand usedHand)
 	{
 		Minecraft.getInstance().setScreen(new GuiWaypointName(player, usedHand));
 	}
