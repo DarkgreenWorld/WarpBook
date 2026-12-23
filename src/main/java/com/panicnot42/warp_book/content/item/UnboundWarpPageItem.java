@@ -70,14 +70,14 @@ public class UnboundWarpPageItem extends WarpItem
 		else
 		{
 			if (level.isClientSide())
-				setWaypointName(player, usedHand);
+				setLocationName(player, usedHand);
 		}
 
 		return InteractionResultHolder.success(stack);
 	}
 	
 	@OnlyIn(Dist.CLIENT)
-	public static void setWaypointName(Player player, InteractionHand usedHand)
+	public static void setLocationName(Player player, InteractionHand usedHand)
 	{
 		Minecraft.getInstance().setScreen(new GuiWaypointName(player, usedHand));
 	}
