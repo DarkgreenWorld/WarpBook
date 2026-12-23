@@ -97,9 +97,11 @@ The following options can be adjusted in the config file:
 
 - `deathPagesEnabled`, default `true`. When set to `false`, the Deathly Warp Page (Warp Page Deathly) will be disabled.
 - `exhaustionCoefficient`, default `0.5`. At this value, Hard mode players gain 1 exhaustion point for every 256 blocks teleported (any distance less than 256 blocks counts as 256 blocks). 
+Cross-dimensional teleportation is treated as "infinitely far."
 Every 4 exhaustion points cause the player to lose one hunger point. 
 The game limits players to gaining at most 40 exhaustion points per tick.
 - `experienceCost`, default `7`. When a player teleports using a Warp Book, Warp Lectern, or Warp Pad, it costs 7 experience points.
+Cross-dimensional teleportation consumes three times this amount of experience.
 - `onlyOpsCopyHyperPages`, default `true`. Setting it to `false` allows non-op players to copy Hyper Warp Pages.
 - `onlyOwnerTakesPages`, default `false`. Setting it to `true` prevents players other than the inserter from taking the corresponding page from the Warp Lectern.
 - `warpPadCountdown`, default `0.5`. The delay between a player standing on a Warp Pad and being teleported.
