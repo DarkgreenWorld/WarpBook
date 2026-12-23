@@ -73,6 +73,9 @@ _(exists in version 4.2.0+)_
 The Teleporter has been ported! Use a Warp Page bound to coordinates or a player, or a Hyper Warp Page, to set its teleport destination. 
 Note that this consumes one page. When a player stands on the Warp Pad, they will be teleported to the previously set coordinates, player, or waypoint.
 Breaking a Warp Pad will not preserve its previously configured teleport information when it drops as an item.
+
+<img width="248" height="112" alt="屏幕截图 2026-12-23 215631" src="https://github.com/user-attachments/assets/e401cad2-529d-4705-9319-f0c3c9130e4b" />
+
 #### Warp Potion
 _(Only exists in versions 3.0.x-3.3.x)_ 
 A potion that can be bound to a location. 
