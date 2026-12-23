@@ -15,23 +15,23 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
-public record S2CPacketEffect(boolean enter, int x, int y, int z) implements IPacket
+public record S2CPacketEffect(boolean enter, float x, float y, float z) implements IPacket
 {
 
 	public static final PacketType<S2CPacketEffect> TYPE = PacketType.create(Database.rl("packet_effect"), S2CPacketEffect :: new);
 
 	public S2CPacketEffect(FriendlyByteBuf buf)
 	{
-		this(buf.readBoolean(), buf.readInt(), buf.readInt(), buf.readInt());
+		this(buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readFloat());
 	}
 
 	@Override
 	public void write(FriendlyByteBuf buf)
 	{
 		buf.writeBoolean(enter);
-		buf.writeInt(x);
-		buf.writeInt(y);
-		buf.writeInt(z);
+		buf.writeFloat(x);
+		buf.writeFloat(y);
+		buf.writeFloat(z);
 	}
 
 	@Override

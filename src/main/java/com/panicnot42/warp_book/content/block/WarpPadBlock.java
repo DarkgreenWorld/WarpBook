@@ -15,7 +15,9 @@ import com.panicnot42.warp_book.content.item.WarpPageItem;
 import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySelector;
@@ -86,21 +88,51 @@ public class WarpPadBlock extends Block implements EntityBlock
 
 	private static void warpPlayersOn(@NotNull Level level, @NotNull BlockPos pos, @NotNull WarpPadBlockEntity pad)
 	{
-		if (!(pad.getPage().getItem() instanceof WarpItem item))
+		if (!(pad.getPage().getItem() instanceof WarpItem item)) {
+			pad.resetCountdown();
 			return;
+		}
+
+		Player activePlayer = null;
+		Player fallbackPlayer = null;
 		for (Player player : level.getEntitiesOfClass(Player.class, new AABB(pos), EntitySelector.NO_SPECTATORS))
 		{
 			if (player.isOnPortalCooldown())
 				continue;
-			// The portal cooldown keeps a page that fails from repeating its message every tick
-			player.setPortalCooldown();
-			GlobalPos target = item.getWaypoint(player, pad.getPage());
-			int cost = WarpDrive.experienceCost(player, target);
-			if (cost > WarpDrive.totalExperience(player))
-				player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost));
-			else if (Database.warpDrive.processWarp(player, target) && cost > 0)
-				player.giveExperiencePoints(-cost);
+			if (pad.isWarping(player)) {
+				activePlayer = player;
+				break;
+			}
+			if (fallbackPlayer == null)
+				fallbackPlayer = player;
 		}
+
+		if (activePlayer == null) {
+			if (fallbackPlayer == null) {
+				pad.resetCountdown();
+				return;
+			}
+			activePlayer = fallbackPlayer;
+			pad.startCountdown(activePlayer, (int)(Math.max(0, Database.warpPadCountdown) * 20));
+		}
+
+		int remaining = pad.tickCountdown();
+		if (remaining > 0) {
+			if (level instanceof ServerLevel serverLevel)
+				serverLevel.sendParticles(ParticleTypes.PORTAL, activePlayer.getX(), activePlayer.getY() + 1.0, activePlayer.getZ(), 6, 0.35, 0.5, 0.35, 1);
+			return;
+		}
+
+		// The portal cooldown keeps a page that fails from repeating its message every tick
+		activePlayer.setPortalCooldown();
+		GlobalPos target = item.getWaypoint(activePlayer, pad.getPage());
+		if (target == null)
+			return;
+		int cost = WarpDrive.experienceCost(activePlayer, target);
+		if (cost > WarpDrive.totalExperience(activePlayer))
+			activePlayer.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost));
+		else if (Database.warpDrive.processWarp(activePlayer, target) && cost > 0)
+			activePlayer.giveExperiencePoints(-cost);
 	}
 
 	// The pearl shows the page color and the shine its highlight but an empty pad stays grey

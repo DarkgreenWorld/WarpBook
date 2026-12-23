@@ -14,15 +14,22 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
+import java.util.UUID;
 
 public class WarpPadBlockEntity extends BlockEntity
 {
 	private ItemStack page = ItemStack.EMPTY;
+	private @Nullable UUID warpingPlayer;
+	private int countDown;
 
 	public WarpPadBlockEntity(BlockPos pos, BlockState state)
 	{
@@ -38,9 +45,37 @@ public class WarpPadBlockEntity extends BlockEntity
 	public void setPage(@NotNull ItemStack page)
 	{
 		this.page = page;
+		resetCountdown();
 		setChanged();
 		if (level != null)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+	}
+
+	public boolean isWarping(@NotNull Player player)
+	{
+		return player.getUUID().equals(warpingPlayer);
+	}
+
+	public void startCountdown(@NotNull Player player, int ticks)
+	{
+		warpingPlayer = player.getUUID();
+		countDown = ticks;
+	}
+
+	public int tickCountdown()
+	{
+		int remaining = countDown;
+		if (remaining > 0)
+			countDown--;
+		else
+			resetCountdown();
+		return remaining;
+	}
+
+	public void resetCountdown()
+	{
+		warpingPlayer = null;
+		countDown = 0;
 	}
 
 	@Override
