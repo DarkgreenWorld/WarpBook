@@ -3,6 +3,7 @@
   "warp_book.item.warp_page_unbound": "Unbound Warp Page",
   "warp_book.item.warp_page_location": "Bound Warp Page",
   "warp_book.item.warp_page_player": "Player Warp Page",
+  "warp_book.item.warp_page_hyper": "Hyper Warp Page",
   "warp_book.item.warp_page_deathly": "Deathly Warp Page",
   "item.warp_book.warp_quill": "Warp Quill",
 
@@ -10,6 +11,7 @@
 
   "block.warp_book.warp_lectern": "Warp Lectern",
   "block.warp_book.warp_scribing_table": "Warp Scribing Table",
+  "block.warp_book.warp_pad": "Warp Pad",
   "effect.warp_book.warping": "Warping",
   "item.minecraft.potion.effect.warp_book.warping": "Potion of Warping",
   "item.minecraft.splash_potion.effect.warp_book.warping": "Splash Potion of Warping",
@@ -21,6 +23,7 @@
   "warp_book.gui.text.bind_page": "Bind Page",
   "warp_book.gui.text.name_waypoint": "Enter waypoint name",
   "warp_book.gui.tooltip_warp_book": "%d/54 pages",
+  "warp_book.gui.tooltip_warping_potion": "Drinking it is not recommended",
   "warp_book.gui.text.warp_book.inventory.title": "Warp Book",
   "warp_book.gui.text.warp_lectern.inventory.title": "Warp Lectern",
   "warp_book.gui.text.bind_msg.tooltip": "Bound to (%1$.0f, %2$.0f, %3$.0f) in dimension %4$s",
@@ -32,6 +35,7 @@
   "warp_book.message.error.player_notfound": "Target player not found",
   "warp_book.message.error.invalid_position":"Invalid position",
   "warp_book.message.error.invalid_player": "Invalid player",
+  "warp_book.message.error.not_enough_experience": "Not enough experience to warp, %s points needed",
   
   "warp_book.help.nowaypointsfound": "No waypoints found",
   "warp_book.help.noplayerspecified": "Must specify player name",
@@ -39,5 +43,7 @@
   "warp_book.help.waypointdelete": "Poof!",
   "warp_book.help.notawaypoint": "'%s' is not a waypoint",
   "warp_book.help.waypointcreated": "Waypoint created",
+  "warp_book.help.waypointlist.page": "-- Page %s --",
+  "warp_book.help.waypointlist.entry": "%s [ %s, %s, %s ] Dim: %s, Info: \"%s\"",
   "warp_book.help.selfaport": "Congratulations!  You just teleported to yourself"
 }

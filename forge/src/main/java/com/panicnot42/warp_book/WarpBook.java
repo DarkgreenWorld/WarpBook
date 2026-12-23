@@ -7,6 +7,7 @@
  */
 package com.panicnot42.warp_book;
 
+import com.panicnot42.warp_book.content.command.WarpBookCommand;
 import com.panicnot42.warp_book.platform.PlatformHelper;
 import com.panicnot42.warp_book.platform.Services;
 import com.panicnot42.warp_book.registration.Registration;
@@ -14,8 +15,10 @@ import com.panicnot42.warp_book.util.EventHandler;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.brewing.BrewingRecipeRegisterEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -57,6 +60,10 @@ public class WarpBook
 		});
 		MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, BrewingRecipeRegisterEvent.class, event ->
 				Registration.PotionRegistry.addBrewingRecipes(event.getBuilder()));
+		MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RegisterCommandsEvent.class, event ->
+				WarpBookCommand.register(event.getDispatcher()));
+		MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ItemTooltipEvent.class, event ->
+				EventHandler.onItemTooltip(event.getItemStack(), event.getToolTip()));
 	}
 
 	private static void onDeath(@NotNull final LivingDeathEvent event)

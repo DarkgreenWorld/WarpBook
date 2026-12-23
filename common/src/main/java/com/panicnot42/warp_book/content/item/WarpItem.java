@@ -7,6 +7,7 @@
  */
 package com.panicnot42.warp_book.content.item;
 
+import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.core.IDeclareWarp;
 import com.panicnot42.warp_book.content.core.WarpColors;
 import com.panicnot42.warp_book.registration.Registration;
@@ -74,6 +75,13 @@ public class WarpItem extends Item implements IDeclareWarp, IColorable, Registra
 	public static boolean isCloneable(@NotNull ItemStack stack)
 	{
 		return stack.getItem() instanceof WarpItem warpItem && warpItem.cloneable;
+	}
+
+	public static boolean canCopy(@NotNull ItemStack stack, @NotNull Player player)
+	{
+		return isCloneable(stack) && (!Database.onlyOpsCopyHyperPages
+				|| !stack.is(Registration.ItemRegistry.WARP_PAGE_ITEM_HYPER.get())
+				|| player.hasPermissions(Database.OPERATOR_PERMISSION_LEVEL));
 	}
 
 	@Override

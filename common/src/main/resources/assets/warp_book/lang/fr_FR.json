@@ -3,6 +3,7 @@
   "warp_book.item.warp_page_unbound": "Page de téléportation non lié",
   "warp_book.item.warp_page_location": "Page de téléportation lié",
   "warp_book.item.warp_page_player": "Page de téléportation du joueur",
+  "warp_book.item.warp_page_hyper": "Page de téléportation puissante",
   "warp_book.item.warp_page_deathly": "Deathly Warp Page",
 
   "warp_book.creative_tab.title": "Livre de téléportation",

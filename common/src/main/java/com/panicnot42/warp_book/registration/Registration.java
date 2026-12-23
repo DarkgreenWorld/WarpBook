@@ -10,10 +10,7 @@ package com.panicnot42.warp_book.registration;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.panicnot42.warp_book.Database;
-import com.panicnot42.warp_book.content.block.WarpScribingTableBlock;
-import com.panicnot42.warp_book.content.block.WarpScribingTableBlockEntity;
-import com.panicnot42.warp_book.content.block.WarpLecternBlock;
-import com.panicnot42.warp_book.content.block.WarpLecternBlockEntity;
+import com.panicnot42.warp_book.content.block.*;
 //import com.panicnot42.warp_book.content.crafting.WarpPageCloningRecipe;
 import com.panicnot42.warp_book.content.crafting.WarpShapedRecipe;
 import com.panicnot42.warp_book.content.crafting.WarpShapelessRecipe;
@@ -27,6 +24,7 @@ import com.panicnot42.warp_book.content.item.UnboundWarpPageItem;
 import com.panicnot42.warp_book.content.item.WarpBookItem;
 import com.panicnot42.warp_book.content.item.WarpPageItem;
 import com.panicnot42.warp_book.platform.Services;
+import com.panicnot42.warp_book.warps.WarpHyper;
 import com.panicnot42.warp_book.warps.WarpLocus;
 import com.panicnot42.warp_book.warps.WarpPlayer;
 import net.minecraft.core.BlockPos;
@@ -89,6 +87,9 @@ public class Registration
         public static final Supplier<DataComponentType<String>> NAME_IN_BOOK = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Database.DATA_COMPONENT_NAME_IN_BOOK,
                 () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).cacheEncoding().build());
 
+        public static final Supplier<DataComponentType<String>> TARGET_WAYPOINT = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Database.DATA_COMPONENT_WAYPOINT,
+                () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).cacheEncoding().build());
+
         public static final Supplier<DataComponentType<Integer>> WARP_BOOK_DEATHLY = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Database.DATA_COMPONENT_WARP_BOOK_DEATHLY,
                 () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT).cacheEncoding().build());
 
@@ -106,6 +107,8 @@ public class Registration
                 () -> new WarpLecternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LECTERN)));
         public static final Supplier<WarpScribingTableBlock> WARP_SCRIBING_TABLE = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
                 () -> new WarpScribingTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+        public static final Supplier<WarpPadBlock> WARP_PAD = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_PAD,
+                () -> new WarpPadBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
 
         public static void makeFlammable()
         {
@@ -134,6 +137,10 @@ public class Registration
                 setWarp(new WarpPlayer()).
                 setCloneable(false));
 
+        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_HYPER = item(Database.ITEM_NAME_WARP_PAGE_HYPER, () -> new WarpPageItem(new Item.Properties()).
+                setWarp(new WarpHyper()).
+                setCloneable(true));
+
         public static final Supplier<DeathlyWarpPageItem> WARP_PAGE_ITEM_DEATHLY = item(Database.ITEM_NAME_WARP_PAGE_DEATHLY, () -> new DeathlyWarpPageItem(new Item.Properties()));
 
         public static final Supplier<Item> WARP_QUILL = item(Database.ITEM_NAME_WARP_QUILL, () -> new Item(new Item.Properties()));
@@ -141,6 +148,8 @@ public class Registration
         public static final Supplier<BlockItem> WARP_SCRIBING_TABLE = item(Database.BLOCK_NAME_WARP_SCRIBING_TABLE, () -> new BlockItem(BlockRegistry.WARP_SCRIBING_TABLE.get(), new Item.Properties()));
 
         public static final Supplier<BlockItem> WARP_LECTERN = item(Database.BLOCK_NAME_WARP_LECTERN, () -> new BlockItem(BlockRegistry.WARP_LECTERN.get(), new Item.Properties()));
+
+        public static final Supplier<BlockItem> WARP_PAD = item(Database.BLOCK_NAME_WARP_PAD, () -> new BlockItem(BlockRegistry.WARP_PAD.get(), new Item.Properties()));
 
         private static <T extends Item> Supplier<T> item(String name, Supplier<T> factory)
         {
@@ -165,6 +174,8 @@ public class Registration
                 () -> Services.PLATFORM.createBlockEntityType(WarpLecternBlockEntity::new, BlockRegistry.WARP_LECTERN.get()));
         public static final Supplier<BlockEntityType<WarpScribingTableBlockEntity>> WARP_SCRIBING_TABLE = register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
                 () -> Services.PLATFORM.createBlockEntityType(WarpScribingTableBlockEntity::new, BlockRegistry.WARP_SCRIBING_TABLE.get()));
+        public static final Supplier<BlockEntityType<WarpPadBlockEntity>> WARP_PAD = register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Database.BLOCK_NAME_WARP_PAD,
+                () -> Services.PLATFORM.createBlockEntityType(WarpPadBlockEntity::new, BlockRegistry.WARP_PAD.get()));
 
         static void init()
         {

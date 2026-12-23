@@ -8,9 +8,17 @@
 					{"items": ["warp_book:warp_quill"]}
 				]
 			}
+		},
+		"has_obsidian": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": ["minecraft:obsidian"]}
+				]
+			}
 		}
 	},
-	"requirements": [["has_warp_quill"]],
+	"requirements": [["has_warp_quill"],["has_obsidian"]],
 	"rewards": {
 		"recipes": ["warp_book:warp_scribing_table"]
 	}

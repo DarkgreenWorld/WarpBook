@@ -7,6 +7,7 @@
  */
 package com.panicnot42.warp_book;
 
+import com.panicnot42.warp_book.content.command.WarpBookCommand;
 import com.panicnot42.warp_book.platform.PlatformHelper;
 import com.panicnot42.warp_book.platform.Services;
 import com.panicnot42.warp_book.registration.Registration;
@@ -17,8 +18,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -54,6 +57,10 @@ public class WarpBook
 		});
 		NeoForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, event ->
 				Registration.PotionRegistry.addBrewingRecipes(event.getBuilder()));
+		NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event ->
+				WarpBookCommand.register(event.getDispatcher()));
+		NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event ->
+				EventHandler.onItemTooltip(event.getItemStack(), event.getToolTip()));
 	}
 
 	private static void onDeath(@NotNull final LivingDeathEvent event)

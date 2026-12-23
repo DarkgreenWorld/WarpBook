@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-// minecraft:crafting_shaped plus the rules every Warp Book recipe shares, see the static helpers below
+// Extends minecraft:crafting_shaped with the rules that the static helpers below share across recipes
 public class WarpShapedRecipe extends ShapedRecipe
 {
 	// The pattern is kept here because ShapedRecipe hides its own
@@ -41,9 +41,11 @@ public class WarpShapedRecipe extends ShapedRecipe
 			ShapedRecipePattern.MAP_CODEC.forGetter(recipe -> recipe.pattern),
 			ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.getResultItem(null)),
 			Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
-			Codec.BOOL.optionalFieldOf("warping_potion_test").forGetter(recipe -> recipe.warpingPotionTest)
+			Codec.BOOL.optionalFieldOf("warping_potion_test").forGetter(recipe -> recipe.warpingPotionTest),
+			Codec.BOOL.optionalFieldOf("death_pages_enabled").forGetter(recipe -> recipe.deathPagesEnabled)
 	).apply(instance, WarpShapedRecipe::new));
 
+	// Only the server gates death pages so the client copy of the recipe omits death_pages_enabled
 	public static final StreamCodec<RegistryFriendlyByteBuf, WarpShapedRecipe> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.STRING_UTF8, ShapedRecipe::getGroup,
 			CraftingBookCategory.STREAM_CODEC, ShapedRecipe::category,
@@ -51,23 +53,26 @@ public class WarpShapedRecipe extends ShapedRecipe
 			ItemStack.STREAM_CODEC, recipe -> recipe.getResultItem(null),
 			ByteBufCodecs.BOOL, ShapedRecipe::showNotification,
 			ByteBufCodecs.optional(ByteBufCodecs.BOOL), recipe -> recipe.warpingPotionTest,
-			WarpShapedRecipe::new);
+			(group, category, pattern, result, showNotification, warpingPotionTest) ->
+					new WarpShapedRecipe(group, category, pattern, result, showNotification, warpingPotionTest, Optional.empty()));
 
 	private final ShapedRecipePattern pattern;
 	private final Optional<Boolean> warpingPotionTest;
+	private final Optional<Boolean> deathPagesEnabled;
 	private NonNullList<Ingredient> shownIngredients;
 
-	public WarpShapedRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Optional<Boolean> warpingPotionTest)
+	public WarpShapedRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Optional<Boolean> warpingPotionTest, Optional<Boolean> deathPagesEnabled)
 	{
 		super(group, category, pattern, result, showNotification);
 		this.pattern = pattern;
 		this.warpingPotionTest = warpingPotionTest;
+		this.deathPagesEnabled = deathPagesEnabled;
 	}
 
 	@Override
 	public boolean matches(@NotNull CraftingInput input, @NotNull Level level)
 	{
-		return isActive(warpingPotionTest) && super.matches(input, level) && onlyWarpingPotions(input);
+		return isEnabled() && super.matches(input, level) && onlyWarpingPotions(input);
 	}
 
 	// A warp book ingredient carries its pages over to the result
@@ -98,11 +103,17 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return remainingItems(super.getRemainingItems(input), input);
 	}
 
-	// Keeps a recipe the test switch turns off out of the recipe book
+	// Keeps a recipe that a switch turns off out of the recipe book
 	@Override
 	public boolean isSpecial()
 	{
-		return !isActive(warpingPotionTest);
+		return !isEnabled();
+	}
+
+	// A recipe marked with death_pages_enabled only works while deathPagesEnabled has that value
+	private boolean isEnabled()
+	{
+		return isActive(warpingPotionTest) && deathPagesEnabled.map(enabled -> enabled == Database.deathPagesEnabled).orElse(true);
 	}
 
 	@Override
@@ -111,13 +122,13 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return Registration.RecipeSerializerRegistry.SHAPED.get();
 	}
 
-	// Warping potion test switch: a recipe marked true or false only works while the switch has that value
+	// A recipe marked with warping_potion_test only works while WARPING_POTION_TEST has that value
 	static boolean isActive(Optional<Boolean> warpingPotionTest)
 	{
 		return warpingPotionTest.map(test -> test == Database.WARPING_POTION_TEST).orElse(true);
 	}
 
-	// JSON cannot ask for a potion type, so wherever these recipes take a potion it has to be the warping one
+	// Any potion in these recipes must be the warping one because JSON cannot ask for a potion type
 	static boolean onlyWarpingPotions(CraftingInput input)
 	{
 		for (int i = 0; i < input.size(); i++)
@@ -129,7 +140,7 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return true;
 	}
 
-	// A plain potion ingredient shows up in the recipe book as an uncraftable potion, so show the warping one
+	// The recipe book shows the warping potion because a plain potion ingredient appears uncraftable
 	static NonNullList<Ingredient> showWarpingPotion(NonNullList<Ingredient> ingredients)
 	{
 		ItemStack potion = new ItemStack(Items.POTION);
@@ -140,7 +151,7 @@ public class WarpShapedRecipe extends ShapedRecipe
 		return shown;
 	}
 
-	// Potions leave their bottle like honey does, warp books hand back their deathly pages
+	// Potions leave a bottle like honey does and warp books return their deathly pages
 	static NonNullList<ItemStack> remainingItems(NonNullList<ItemStack> remaining, CraftingInput input)
 	{
 		for (int i = 0; i < input.size(); i++)

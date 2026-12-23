@@ -28,6 +28,7 @@ public class MenuWarpScribingTable extends AbstractContainerMenu
 	private final Container inputs;
 	private final Container result = new SimpleContainer(1);
 	private final ContainerLevelAccess access;
+	private final Player player;
 
 	public MenuWarpScribingTable(int id, Inventory inventoryPlayer, Container inputs, ContainerLevelAccess access)
 	{
@@ -35,6 +36,7 @@ public class MenuWarpScribingTable extends AbstractContainerMenu
 		checkContainerSize(inputs, 3);
 		this.inputs = inputs;
 		this.access = access;
+		this.player = inventoryPlayer.player;
 
 		addSlot(inputSlot(0, 16, 48, stack -> copyCost(stack) > 0));
 		addSlot(inputSlot(1, 80, 24, stack -> stack.getItem() instanceof UnboundWarpPageItem));
@@ -86,11 +88,10 @@ public class MenuWarpScribingTable extends AbstractContainerMenu
 		};
 	}
 
-	private static int copyCost(ItemStack template)
-	{
-		if (WarpItem.isCloneable(template))
+	private int copyCost(ItemStack template) {
+		if (WarpItem.canCopy(template, player))
 			return 1;
-		return template.getItem() instanceof WarpBookItem ? WarpBookItem.getCopyCost(template) : 0;
+		return template.getItem() instanceof WarpBookItem ? WarpBookItem.getCopyCost(template, player) : 0;
 	}
 
 	private ItemStack createResult()
@@ -99,9 +100,9 @@ public class MenuWarpScribingTable extends AbstractContainerMenu
 		int cost = copyCost(template);
 		if (cost == 0 || inputs.getItem(1).getCount() < cost)
 			return ItemStack.EMPTY;
-		if (WarpItem.isCloneable(template))
+		if (WarpItem.canCopy(template, player))
 			return template.copyWithCount(1);
-		return inputs.getItem(2).isEmpty() ? ItemStack.EMPTY : WarpBookItem.copyBook(template);
+		return inputs.getItem(2).isEmpty() ? ItemStack.EMPTY : WarpBookItem.copyBook(template, player);
 	}
 
 	// Runs every tick on the server, so every player looking at this table sees the same result

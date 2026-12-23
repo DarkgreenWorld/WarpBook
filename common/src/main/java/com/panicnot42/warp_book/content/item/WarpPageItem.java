@@ -49,9 +49,8 @@ public class WarpPageItem extends WarpItem
 			if (itemStack.getItem() instanceof WarpItem item)
 			{
 				GlobalPos pos = item.getWaypoint(player, itemStack);
-				if(pos != null)
+				if(pos != null && Database.warpDrive.processWarp(player, pos))
 				{
-					Database.warpDrive.processWarp(player, pos);
 					player.getItemInHand(usedHand).shrink(1);
 				}
 			}

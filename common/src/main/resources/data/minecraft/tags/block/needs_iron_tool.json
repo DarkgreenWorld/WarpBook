@@ -1,6 +1,7 @@
 {
 	"replace": false,
 	"values": [
-		"warp_book:warp_scribing_table"
+		"warp_book:warp_scribing_table",
+		"warp_book:warp_pad"
 	]
 }

@@ -9,6 +9,7 @@ package com.panicnot42.warp_book.util;
 
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.client.ClientHooks;
+import com.panicnot42.warp_book.content.block.WarpPadBlock;
 import com.panicnot42.warp_book.content.gui.GuiWarpScribingTable;
 import com.panicnot42.warp_book.content.gui.GuiWarpBookItemInventory;
 import com.panicnot42.warp_book.content.item.IColorable;
@@ -58,5 +59,12 @@ public class ClientHandler
 				filter(item -> item instanceof IColorable).
 				forEach(item ->
 						event.register((stack, tintIndex) -> ((IColorable)item).getColor(stack, tintIndex), item));
+		event.register((stack, tintIndex) -> WarpPadBlock.getColor(null, null, tintIndex), Registration.ItemRegistry.WARP_PAD.get());
+	}
+
+	@SubscribeEvent
+	public static void registerBlockColor(@NotNull final RegisterColorHandlersEvent.Block event)
+	{
+		event.register((state, level, pos, tintIndex) -> WarpPadBlock.getColor(level, pos, tintIndex), Registration.BlockRegistry.WARP_PAD.get());
 	}
 }
