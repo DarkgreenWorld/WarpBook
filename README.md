@@ -9,7 +9,9 @@ Warp Book
 [![CurseForge](https://img.shields.io/badge/Published%20on-CurseForge-f16436?logo=curseforge&logoColor=orange)](https://www.curseforge.com/minecraft/mc-mods/warp-book)
 [![GitHub](https://img.shields.io/badge/%E2%80%8B-GitHub-gray?logo=github&logoColor=black&labelColor=white)](https://github.com/DarkgreenWorld/WarpBook)
 
-This niche mod allows for easy teleportation between given points without admin privileges. It offers a simple alternative to the standard /home and /warp commands.
+This niche mod allows for easy teleportation between given points without admin privileges. 
+It offers a simple alternative to the standard /home and /warp commands.
+Teleporting using this mod's items will consume some of the player's hunger.
 
 This is a continuation of the work done by [Panicnot42](https://github.com/Outurnate) and [FerreusVeritas](https://gitlab.com/ferreusveritas/) in 2016. 
 It has been ported to Minecraft Java Edition 1.21 based on NeoForge by contributor [ArcAnc](https://github.com/ArcAnc) and [MelonVRneu](https://github.com/MelonVRneu) using version 2.x. 
@@ -24,10 +26,17 @@ It is crafted using a Ender Pearl and a sheet of paper (shapeless).
 In the 3.0.x-3.3.x versions of the mod, it is crafted using a Warp Potion and a sheet of paper (shapeless).
 #### Warp Book
 This item can be used for storing and using warp pages. 
-By storing in warp book, the originally disposable warp page can be used infinitely. 
+By storing in warp book, the originally disposable warp page can be used infinitely.
+However, this now costs some experience.
 Sneak+right click to add warp pages. Right click brings up a menu of waypoints. 
 It is crafted using one Ender Pearl and a book (shapeless).
 In version 4.1.0+ of the mod, you will be able to place Warp Books on Lecterns.
+#### Hyper Warp Page
+_(exists in version 4.2.0+)_
+The Hyper Warp Page has officially returned in version 4.2.0! 
+Admins can use the `/warpbook waypoint` command to add or remove waypoints or view the waypoint list, and then use the `/warpbook give` command to give players a Hyper Warp Page bound to a specific waypoint. 
+Updating an existing waypoint by adding a waypoint with the same name will also update the Hyper Warp Pages bound to that waypoint.
+By default, Hyper Warp Pages can only be copied by operators, but you can adjust this in the config file.
 #### Warp Page Dealthy
 When you have a Warp Page Deathly in your inventory or in a Warp Book in your inventory, you will receive a warp page after death that can teleport you back to your death point. 
 This consumes one Warp Page Deathly, whether or not it is in a Warp Book.
@@ -59,6 +68,11 @@ If you do, then for the Warp Lectern, only the person who inserted a Warp Page c
 
 <img width="246" height="113" alt="屏幕截图 2026-10-11 162952" src="https://github.com/user-attachments/assets/3397f7ca-d42f-4538-b691-99cfba7ad86d" />
 
+#### Warp Pad
+_(exists in version 4.2.0+)_ 
+The Teleporter has been ported! Use a Warp Page bound to coordinates or a player, or a Hyper Warp Page, to set its teleport destination. 
+Note that this consumes one page. When a player stands on the Warp Pad, they will be teleported to the previously set coordinates, player, or waypoint.
+Breaking a Warp Pad will not preserve its previously configured teleport information when it drops as an item.
 #### Warp Potion
 _(Only exists in versions 3.0.x-3.3.x)_ 
 A potion that can be bound to a location. 
@@ -69,8 +83,8 @@ _(Only exists in versions 3.0.x-3.3.x)_
 A workbench for easily copying an entire book. 
 Just provide the book to be copied, an empty book, and enough blank warp pages to get the job done. 
 Useful for making backups.
-#### Teleport Pad
+#### Teleport Pad (or Teleporter)
 _(Only exists in versions 3.0.x-3.3.x)_ 
-A permanent teleportation block that activates when walked on.  
+A permanent teleportation block that activates when walked on.
 Set the destination of the teleport with a bound warp potion.
 
