@@ -49,14 +49,21 @@ public class WarpDrive {
         Vec3 oldPos = player.position();
         Vec3 newPos = globalPos.pos().getCenter();
 
-        boolean sameDim = currentLevel.dimension().equals(globalPos.dimension());
-
         NetworkEngine.sendToTracking(
                 new S2CPacketEffect(false, (int) oldPos.x, (int) oldPos.y, (int) oldPos.z),
                 currentLevel,
                 BlockPos.containing(oldPos),
                 64
         );
+
+        boolean sameDim = currentLevel.dimension().equals(globalPos.dimension());
+        double distance;
+
+        if (sameDim) {
+            distance = oldPos.distanceTo(newPos);
+        } else {
+            distance = Double.POSITIVE_INFINITY;
+        }
 
         boolean warped = teleport(player, targetLevel, newPos);
 
@@ -66,14 +73,6 @@ public class WarpDrive {
                 BlockPos.containing(newPos),
                 64
         );
-
-        double distance;
-
-        if (sameDim) {
-            distance = oldPos.distanceTo(newPos);
-        } else {
-            distance = Double.POSITIVE_INFINITY;
-        }
 
         player.causeFoodExhaustion((float) calculateExhaustion(player.level().getDifficulty(), distance));
         return warped;
@@ -130,11 +129,11 @@ public class WarpDrive {
         distance = Mth.clamp(distance, Database.minExhaustionDistance, Database.maxExhaustionDistance);
         double distanceFactor = distance * Database.distanceCoefficient;
 
-        float scale = switch (difficulty) {
-            case EASY -> 1.0f;
-            case NORMAL -> 1.5f;
-            case HARD -> 2.0f;
-            case PEACEFUL -> 0.0f;
+        double scale = switch (difficulty) {
+            case EASY -> 1.0d;
+            case NORMAL -> 1.5d;
+            case HARD -> 2.0d;
+            case PEACEFUL -> 0.0d;
         };
 
         return Database.exhaustionCoefficient * scale * distanceFactor;
