@@ -9,13 +9,13 @@ package com.panicnot42.warp_book.content.block;
 
 import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 
 public class WarpScribingTableBlockEntity extends BlockEntity
@@ -30,17 +30,17 @@ public class WarpScribingTableBlockEntity extends BlockEntity
 	}
 
 	@Override
-	protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
+	protected void loadAdditional(@NotNull ValueInput input)
 	{
-		super.loadAdditional(tag, registries);
-		ContainerHelper.loadAllItems(tag, items.getItems(), registries);
+		super.loadAdditional(input);
+		ContainerHelper.loadAllItems(input, items.getItems());
 	}
 
 	@Override
-	protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
+	protected void saveAdditional(@NotNull ValueOutput output)
 	{
-		super.saveAdditional(tag, registries);
-		ContainerHelper.saveAllItems(tag, items.getItems(), registries);
+		super.saveAdditional(output);
+		ContainerHelper.saveAllItems(output, items.getItems());
 	}
 
 	@Override

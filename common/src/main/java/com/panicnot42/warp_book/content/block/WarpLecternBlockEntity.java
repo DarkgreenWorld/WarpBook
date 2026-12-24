@@ -14,13 +14,10 @@ import com.panicnot42.warp_book.registration.Registration;
 import com.panicnot42.warp_book.content.core.IDeclareWarp;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.entity.player.Player;
@@ -30,6 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -112,21 +111,21 @@ public class WarpLecternBlockEntity extends BlockEntity
 	}
 
 	@Override
-	protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
+	protected void loadAdditional(@NotNull ValueInput input)
 	{
-		super.loadAdditional(tag, registries);
-		tag.read(Database.TAG_BOOK, ItemStack.CODEC, registries.createSerializationContext(NbtOps.INSTANCE)).ifPresent(stack -> book = stack);
-		setOwners(tag.read(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow()).orElse(List.of()));
-		page = tag.getIntOr(Database.TAG_PAGE, 0);
+		super.loadAdditional(input);
+		input.read(Database.TAG_BOOK, ItemStack.CODEC).ifPresent(stack -> book = stack);
+		setOwners(input.read(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow()).orElse(List.of()));
+		page = input.getIntOr(Database.TAG_PAGE, 0);
 	}
 
 	@Override
-	protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
+	protected void saveAdditional(@NotNull ValueOutput output)
 	{
-		super.saveAdditional(tag, registries);
-		tag.store(Database.TAG_BOOK, ItemStack.CODEC, registries.createSerializationContext(NbtOps.INSTANCE), book);
-		tag.store(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow(), owners);
-		tag.putInt(Database.TAG_PAGE, page);
+		super.saveAdditional(output);
+		output.store(Database.TAG_BOOK, ItemStack.CODEC, book);
+		output.store(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow(), owners);
+		output.putInt(Database.TAG_PAGE, page);
 	}
 
 	// Moves the pages between the placed block and its item, the loot table copies these components

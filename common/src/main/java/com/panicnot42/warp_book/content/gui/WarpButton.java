@@ -7,29 +7,22 @@
  */
 package com.panicnot42.warp_book.content.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class WarpButton extends Button
 {
-    // AbstractButton.SPRITES is private in vanilla, only NeoForge opens it, so keep our own copy
-    private static final WidgetSprites SPRITES = new WidgetSprites(
-            ResourceLocation.withDefaultNamespace("widget/button"),
-            ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
-
     private final int index;
 
     public WarpButton(int index, int x, int y, int widthIn, int heightIn, Button.OnPress onPress)
     {
-    	super(x, y, widthIn, heightIn, Component.empty(), onPress, Button.DEFAULT_NARRATION);
+        super(x, y, widthIn, heightIn, Component.empty(), onPress, Button.DEFAULT_NARRATION);
         this.index = index;
     }
 
@@ -45,21 +38,7 @@ public class WarpButton extends Button
     {
         if (this.visible)
         {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
-            ResourceLocation texture = SPRITES.get(isActive(), isHoveredOrFocused());
-
-            int halfWidth = this.width / 2;
-            int halfHeight = this.height / 2;
-
-            //Upper Left
-            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX(), this.getY(), halfWidth, halfHeight);
-            //Lower Left
-            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX(), this.getY() + halfHeight, halfWidth, halfHeight);
-            //Upper Right
-            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX() + halfWidth, this.getY(), halfWidth, halfHeight);
-            //Lower Right
-            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX() + halfWidth, this.getY() + halfHeight, halfWidth, halfHeight);
 
             int textColor = 0xFF646451;
 
@@ -71,7 +50,28 @@ public class WarpButton extends Button
             if(this.getMessage().getString().equals("...") )
                 textColor = 0xFF4E4E0E;
 
-            this.renderString(guiGraphics, Minecraft.getInstance().font, textColor);
+            Font font = Minecraft.getInstance().font;
+            Component message = this.getMessage();
+            int textWidth = font.width(message);
+            int textY = this.getY() + (this.height - font.lineHeight) / 2 + 1;
+            int minX = this.getX() + 2;
+            int maxX = this.getX() + this.width - 2;
+            int availWidth = maxX - minX;
+            if (textWidth > availWidth)
+            {
+                int overflow = textWidth - availWidth;
+                double time = Util.getMillis() / 1000.0;
+                double duration = Math.max(overflow * 0.5, 3.0);
+                double phase = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * time / duration)) / 2.0 + 0.5;
+                double offset = Mth.lerp(phase, 0.0, overflow);
+                guiGraphics.enableScissor(minX, this.getY(), maxX, this.getY() + this.height);
+                guiGraphics.drawString(font, message, minX - (int) offset, textY, textColor, false);
+                guiGraphics.disableScissor();
+            }
+            else
+            {
+                guiGraphics.drawString(font, message, this.getX() + (this.width - textWidth) / 2, textY, textColor, false);
+            }
         }
     }
 }

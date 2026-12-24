@@ -16,14 +16,13 @@ import com.panicnot42.warp_book.content.network.packet.C2STakeBookPacket;
 import com.panicnot42.warp_book.content.network.packet.C2STurnLecternPagePacket;
 import com.panicnot42.warp_book.content.network.packet.C2SWarpPacket;
 import com.panicnot42.warp_book.registration.Registration;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -224,20 +223,25 @@ public class GuiBook extends Screen
 	}
 
 	@Override
+	public void renderBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	{
+		super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, background, (width - xSize) / 2, bookTop, 20, 1, xSize, ySize, 256, 256);
+	}
+
+	@Override
 	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		guiGraphics.blit(RenderType::guiTextured, background, (width - xSize) / 2, bookTop, 20, 1, xSize, ySize, 256, 256);
 		if (prev != null)
 		{
 			prev.render(guiGraphics, mouseX, mouseY, partialTick);
 			next.render(guiGraphics, mouseX, mouseY, partialTick);
 		}
 		Component pageNumber = Component.translatable(Database.GUI_TEXT_PAGE_INDICATOR, page + 1, pageCount + 1);
-		guiGraphics.drawString(font, pageNumber, (width - xSize) / 2 + 128 - font.width(pageNumber), bookTop + 15, 0, false);
-		guiGraphics.drawCenteredString(font, Component.translatable(heading), width / 2, bookTop - 12, 0xFFFFFF);
+		guiGraphics.drawString(font, pageNumber, (width - xSize) / 2 + 128 - font.width(pageNumber), bookTop + 15, 0xFF000000, false);
+		guiGraphics.drawCenteredString(font, Component.translatable(heading), width / 2, bookTop - 12, 0xFFFFFFFF);
 	}
 
 	static class NextPageButton extends Button
@@ -269,7 +273,6 @@ public class GuiBook extends Screen
 		{
 			if (this.visible)
 			{
-				RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 				int i = 0;
 				int j = 192;
 
@@ -280,7 +283,7 @@ public class GuiBook extends Screen
 				if (!this.isForward)
 					j += 13;
 
-				guiGraphics.blit(RenderType::guiTextured, texture, this.getX(), this.getY(), i, j, 23, 13, 256, 256);
+				guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getY(), i, j, 23, 13, 256, 256);
 			}
 		}
 	}

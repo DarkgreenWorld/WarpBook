@@ -11,10 +11,9 @@ import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.gui.inventory.container.ContainerWarpBook;
 import com.panicnot42.warp_book.content.gui.inventory.MenuWarpBook;
 import com.panicnot42.warp_book.content.gui.inventory.SlotWarpBook;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,12 +40,16 @@ public class GuiWarpBookItemInventory extends AbstractContainerScreen<MenuWarpBo
 	protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY)
 	{
 		Component s = menu.warpLectern ? title : inventory.getName();
-		guiGraphics.drawString(font, s, (imageWidth - 18) / 2 - font.width(s) / 2, 6, 4210752,false);
+		guiGraphics.drawString(font, s, (imageWidth - 18) / 2 - font.width(s) / 2, 6, 0xFF404040, false);
+	}
 
-		// Gray out other players' pages, the overlay render type draws on top of the items
+	@Override
+	protected void renderSlots(@NotNull GuiGraphics guiGraphics)
+	{
+		super.renderSlots(guiGraphics);
 		for (Slot slot : menu.slots)
 			if (slot instanceof SlotWarpBook pageSlot && pageSlot.isLocked())
-				guiGraphics.fill(RenderType.guiOverlay(), slot.x, slot.y, slot.x + 16, slot.y + 16, 0xB08B8B8B);
+				guiGraphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xB08B8B8B);
 	}
 
 	@Override
@@ -60,13 +63,12 @@ public class GuiWarpBookItemInventory extends AbstractContainerScreen<MenuWarpBo
 	@Override
 	protected void renderBg(@NotNull GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY)
 	{
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		int k = (width - imageWidth) / 2;
 		int l = (height - imageHeight) / 2;
-		guiGraphics.blit(RenderType::guiTextured, menu.warpLectern ? warpLecternBackground : iconLocation, k, l, 0, 0, imageWidth, imageHeight, 256, 256);
+		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, menu.warpLectern ? warpLecternBackground : iconLocation, k, l, 0, 0, imageWidth, imageHeight, 256, 256);
 		if (Database.deathPagesEnabled && !menu.warpLectern)
 		{
-			guiGraphics.blit(RenderType::guiTextured, deathBox, k, l, 0, 0, imageWidth, imageHeight, 256, 256);
+			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, deathBox, k, l, 0, 0, imageWidth, imageHeight, 256, 256);
 		}
 	}
 }
