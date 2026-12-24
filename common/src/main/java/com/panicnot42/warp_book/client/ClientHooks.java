@@ -104,7 +104,7 @@ public final class ClientHooks
 			warpBookLecterns.remove(pos);
 	}
 
-	public static void playWarpEffect(Player player, boolean enter, int x, int y, int z)
+	public static void playWarpEffect(Player player, boolean enter, float x, float y, float z)
 	{
 		Level level = player.level();
 		RandomSource rand = level.random;
@@ -113,10 +113,10 @@ public final class ClientHooks
 		{
 			for (int i = 0; i < (5 * particles); ++i)
 			{
-				player.level().addParticle(ParticleTypes.LARGE_SMOKE,
-						x,
+				player.level().addParticle(ParticleTypes.SMOKE,
+						x + 0.5D,
 						y + (rand.nextDouble() * 2),
-						z,
+						z + 0.5D,
 						(rand.nextDouble() / 10) - 0.05D,
 						0D,
 						(rand.nextDouble() / 10) - 0.05D);
@@ -128,9 +128,9 @@ public final class ClientHooks
 			for (int i = 0; i < particles; ++i)
 			{
 				player.level().addParticle(ParticleTypes.PORTAL,
-						x + 0.5D,
+						x,
 						y + (rand.nextDouble() * 2),
-						z + 0.5D,
+						z,
 						rand.nextDouble() - 0.5D,
 						rand.nextDouble() - 0.5D,
 						rand.nextDouble() - 0.5D);

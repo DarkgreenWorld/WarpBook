@@ -17,18 +17,18 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
-public record S2CPacketEffect(boolean enter, int x, int y, int z) implements IPacket
+public record S2CPacketEffect(boolean enter, float x, float y, float z) implements IPacket
 {
 
 	public static final CustomPacketPayload.Type<S2CPacketEffect> TYPE = new CustomPacketPayload.Type<>(Database.rl("packet_effect"));
 	public static final StreamCodec<FriendlyByteBuf, S2CPacketEffect> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.BOOL,
 			S2CPacketEffect :: enter,
-			ByteBufCodecs.INT,
+			ByteBufCodecs.FLOAT,
 			S2CPacketEffect :: x,
-			ByteBufCodecs.INT,
+			ByteBufCodecs.FLOAT,
 			S2CPacketEffect :: y,
-			ByteBufCodecs.INT,
+			ByteBufCodecs.FLOAT,
 			S2CPacketEffect :: z,
 			S2CPacketEffect :: new);
 

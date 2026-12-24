@@ -38,7 +38,7 @@ public class WarpDrive
 		}
 
 		Level level = player.level();
-		S2CPacketEffect oldDim = new S2CPacketEffect(false, (int) player.getX(), (int) player.getY(), (int) player.getZ());
+		S2CPacketEffect oldDim = new S2CPacketEffect(false, (float)player.getX(), (float) player.getY(), (float) player.getZ());
 		S2CPacketEffect newDim = new S2CPacketEffect(true, globalPos.pos().getX(), globalPos.pos().getY(), globalPos.pos().getZ());
 		Vec3 oldPoint = player.position();
 
