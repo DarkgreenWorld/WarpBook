@@ -1,0 +1,10 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "warp_book:item/warp_book",
+		"tints": [
+			{"type": "minecraft:constant", "value": 6638359},
+			{"type": "minecraft:constant", "value": 12829546}
+		]
+	}
+}

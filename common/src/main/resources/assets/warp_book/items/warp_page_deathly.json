@@ -1,0 +1,10 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "warp_book:item/warp_page_deathly",
+		"tints": [
+			{"type": "minecraft:constant", "value": 1250067},
+			{"type": "minecraft:constant", "value": 12303291}
+		]
+	}
+}

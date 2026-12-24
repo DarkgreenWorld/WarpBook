@@ -12,7 +12,6 @@ import com.panicnot42.warp_book.client.ClientHooks;
 import com.panicnot42.warp_book.content.block.WarpPadBlock;
 import com.panicnot42.warp_book.content.gui.GuiWarpScribingTable;
 import com.panicnot42.warp_book.content.gui.GuiWarpBookItemInventory;
-import com.panicnot42.warp_book.content.item.IColorable;
 import com.panicnot42.warp_book.content.network.packet.S2COpenLecternPacket;
 import com.panicnot42.warp_book.content.network.packet.S2CPacketEffect;
 import com.panicnot42.warp_book.content.network.packet.S2CLecternBookPacket;
@@ -29,8 +28,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-import java.util.function.Supplier;
-
 public class ClientHandler implements ClientModInitializer
 {
 	@Override
@@ -42,13 +39,6 @@ public class ClientHandler implements ClientModInitializer
 		BlockEntityRenderers.register(Registration.BlockEntityRegistry.WARP_LECTERN.get(), WarpLecternRenderer :: new);
 		BlockEntityRenderers.register(BlockEntityType.LECTERN, WarpLecternRenderer :: new);
 
-		Registration.ItemRegistry.ITEMS.stream().
-				map(Supplier::get).
-				filter(item -> item instanceof IColorable).
-				forEach(item ->
-						ColorProviderRegistry.ITEM.register((stack, tintIndex) -> ((IColorable)item).getColor(stack, tintIndex), item));
-
-		ColorProviderRegistry.ITEM.register((stack, tintIndex) -> WarpPadBlock.getColor(null, null, tintIndex), Registration.ItemRegistry.WARP_PAD.get());
 		ColorProviderRegistry.BLOCK.register((state, level, pos, tintIndex) -> WarpPadBlock.getColor(level, pos, tintIndex), Registration.BlockRegistry.WARP_PAD.get());
 		// Fabric ignores the render_type field of the block model
 		BlockRenderLayerMap.INSTANCE.putBlock(Registration.BlockRegistry.WARP_PAD.get(), RenderType.cutoutMipped());

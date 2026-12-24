@@ -1,0 +1,9 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "warp_book:item/warp_page_unbound",
+		"tints": [
+			{"type": "minecraft:constant", "value": 12829546}
+		]
+	}
+}

@@ -12,7 +12,6 @@ import com.panicnot42.warp_book.client.ClientHooks;
 import com.panicnot42.warp_book.content.block.WarpPadBlock;
 import com.panicnot42.warp_book.content.gui.GuiWarpScribingTable;
 import com.panicnot42.warp_book.content.gui.GuiWarpBookItemInventory;
-import com.panicnot42.warp_book.content.item.IColorable;
 import com.panicnot42.warp_book.registration.Registration;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,8 +26,6 @@ import com.panicnot42.warp_book.client.WarpLecternRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-import java.util.function.Supplier;
-
 @EventBusSubscriber(modid = Database.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class ClientHandler
 {
@@ -37,17 +34,6 @@ public class ClientHandler
 	public static void onClientSetup(@NotNull final FMLClientSetupEvent event)
 	{
 		event.enqueueWork(() -> NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, tick -> ClientHooks.tickWarpingVision()));
-	}
-
-	@SubscribeEvent
-	public static void registerItemColor(@NotNull final RegisterColorHandlersEvent.Item event)
-	{
-		Registration.ItemRegistry.ITEMS.stream().
-				map(Supplier::get).
-				filter(item -> item instanceof IColorable).
-				forEach(item ->
-						event.register((stack, tintIndex) -> ((IColorable)item).getColor(stack, tintIndex), item));
-		event.register((stack, tintIndex) -> WarpPadBlock.getColor(null, null, tintIndex), Registration.ItemRegistry.WARP_PAD.get());
 	}
 
 	@SubscribeEvent
