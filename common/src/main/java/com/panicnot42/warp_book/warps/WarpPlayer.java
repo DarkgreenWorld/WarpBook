@@ -19,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public class WarpPlayer extends Warp
 {
@@ -69,9 +69,9 @@ public class WarpPlayer extends Warp
 	}
 
 	@Override
-	public void addInformation(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, TooltipFlag flagIn)
+	public void addInformation(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull Consumer<Component> tooltip, TooltipFlag flagIn)
 	{
-		tooltip.add(Component.literal(ttprefix).append(getName(context, stack)));
+		tooltip.accept(Component.literal(ttprefix).append(getName(context, stack)));
 	}
 	
 	@Override

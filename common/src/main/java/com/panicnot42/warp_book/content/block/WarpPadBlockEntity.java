@@ -12,6 +12,7 @@ import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -81,7 +82,7 @@ public class WarpPadBlockEntity extends BlockEntity
 	protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
 	{
 		super.loadAdditional(tag, registries);
-		page = ItemStack.parseOptional(registries, tag.getCompound(Database.TAG_PAGE));
+		page = tag.read(Database.TAG_PAGE, ItemStack.OPTIONAL_CODEC, registries.createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY);
 		// A page that arrives on the client repaints the pad
 		if (level != null && level.isClientSide())
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -91,7 +92,7 @@ public class WarpPadBlockEntity extends BlockEntity
 	protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
 	{
 		super.saveAdditional(tag, registries);
-		tag.put(Database.TAG_PAGE, page.saveOptional(registries));
+		tag.store(Database.TAG_PAGE, ItemStack.OPTIONAL_CODEC, registries.createSerializationContext(NbtOps.INSTANCE), page);
 	}
 
 	@Override

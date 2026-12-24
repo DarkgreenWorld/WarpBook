@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 public class WarpLocus extends Warp
 {
@@ -53,14 +53,14 @@ public class WarpLocus extends Warp
 	}
 	
 	@Override
-	public void addInformation(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip, TooltipFlag flagIn)
+	public void addInformation(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull Consumer<Component> tooltip, TooltipFlag flagIn)
 	{
-		tooltip.add(Component.literal(ttprefix).append(getName(context, stack)));
+		tooltip.accept(Component.literal(ttprefix).append(getName(context, stack)));
 		if(hasValidData(stack))
 		{
 			GlobalPos pos = stack.get(Registration.DataComponentRegistry.TARGET_POSITION.get());
 			String dimensionName = pos.dimension().location().toShortLanguageKey();
-			tooltip.add(Component.translatable(Database.GUI_TEXT_WARP_BOOK_BIND_TOOLTIP,
+			tooltip.accept(Component.translatable(Database.GUI_TEXT_WARP_BOOK_BIND_TOOLTIP,
 					pos.pos().getX(),
 					pos.pos().getY(),
 					pos.pos().getZ(),

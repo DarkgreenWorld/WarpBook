@@ -31,11 +31,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import com.mojang.datafixers.util.Pair;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class WarpBookItem extends Item implements IColorable, Registration.ItemRegistry.IMustBeAddedToCreative
@@ -93,12 +95,13 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 	public void appendHoverText(
 			@NotNull ItemStack stack,
 			@NotNull TooltipContext context,
-			@NotNull List<Component> tooltipComponents,
+			@NotNull TooltipDisplay tooltipDisplay,
+			@NotNull Consumer<Component> tooltipAdder,
 			@NotNull TooltipFlag tooltipFlag)
 	{
 		int amount = countNonEmptyAmount(WarpBookItem.getContent(stack).nonEmptyStream().collect(Collectors.toList()));
 
-		tooltipComponents.add(Component.translatable(Database.GUI_TEXT_WARP_BOOK_TOOLTIP, amount));
+		tooltipAdder.accept(Component.translatable(Database.GUI_TEXT_WARP_BOOK_TOOLTIP, amount));
 	}
 
 	public static @NotNull ItemContainerContents getContent(@NotNull ItemStack stack)

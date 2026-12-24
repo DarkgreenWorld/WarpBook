@@ -16,6 +16,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -114,24 +115,23 @@ public class WarpLecternBlockEntity extends BlockEntity
 	protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
 	{
 		super.loadAdditional(tag, registries);
-		if (tag.contains(Database.TAG_BOOK))
-			book = ItemStack.parse(registries, tag.getCompound(Database.TAG_BOOK)).orElse(book);
-		setOwners(Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow().parse(NbtOps.INSTANCE, tag.get(Database.TAG_OWNERS)).result().orElse(List.of()));
-		page = tag.getInt(Database.TAG_PAGE);
+		tag.read(Database.TAG_BOOK, ItemStack.CODEC, registries.createSerializationContext(NbtOps.INSTANCE)).ifPresent(stack -> book = stack);
+		setOwners(tag.read(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow()).orElse(List.of()));
+		page = tag.getIntOr(Database.TAG_PAGE, 0);
 	}
 
 	@Override
 	protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
 	{
 		super.saveAdditional(tag, registries);
-		tag.put(Database.TAG_BOOK, book.save(registries));
-		tag.put(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow().encodeStart(NbtOps.INSTANCE, owners).getOrThrow());
+		tag.store(Database.TAG_BOOK, ItemStack.CODEC, registries.createSerializationContext(NbtOps.INSTANCE), book);
+		tag.store(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow(), owners);
 		tag.putInt(Database.TAG_PAGE, page);
 	}
 
 	// Moves the pages between the placed block and its item, the loot table copies these components
 	@Override
-	protected void applyImplicitComponents(@NotNull DataComponentInput input)
+	protected void applyImplicitComponents(@NotNull DataComponentGetter input)
 	{
 		super.applyImplicitComponents(input);
 		WarpBookItem.setWarpBookContent(book, input.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY));

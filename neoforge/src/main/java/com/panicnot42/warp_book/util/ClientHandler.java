@@ -26,7 +26,7 @@ import com.panicnot42.warp_book.client.WarpLecternRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-@EventBusSubscriber(modid = Database.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Database.MOD_ID, value = Dist.CLIENT)
 public class ClientHandler
 {
 	// The tick event lives on the game bus, this class listens on the mod bus

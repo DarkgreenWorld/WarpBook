@@ -24,21 +24,32 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
 
 // Shapes, redstone and comparator copy the vanilla lectern, without being one for villagers or other mods
 public class WarpLecternBlock extends HorizontalDirectionalBlock implements EntityBlock
 {
 	public static final MapCodec<WarpLecternBlock> CODEC = simpleCodec(WarpLecternBlock::new);
+	private static final VoxelShape SHAPE_COLLISION = Shapes.or(Block.column(16.0, 0.0, 2.0), Block.column(8.0, 2.0, 14.0));
+	private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(
+			Shapes.or(
+					Block.boxZ(16.0, 10.0, 14.0, 1.0, 5.333333),
+					Block.boxZ(16.0, 12.0, 16.0, 5.333333, 9.666667),
+					Block.boxZ(16.0, 14.0, 18.0, 9.666667, 14.0),
+					SHAPE_COLLISION
+			)
+	);
 
 	public WarpLecternBlock(Properties properties)
 	{
@@ -67,26 +78,19 @@ public class WarpLecternBlock extends HorizontalDirectionalBlock implements Enti
 	@Override
 	protected @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context)
 	{
-		return switch (state.getValue(FACING))
-		{
-			case NORTH -> LecternBlock.SHAPE_NORTH;
-			case SOUTH -> LecternBlock.SHAPE_SOUTH;
-			case EAST -> LecternBlock.SHAPE_EAST;
-			case WEST -> LecternBlock.SHAPE_WEST;
-			default -> LecternBlock.SHAPE_COMMON;
-		};
+		return SHAPES.get(state.getValue(FACING));
 	}
 
 	@Override
 	protected @NotNull VoxelShape getCollisionShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context)
 	{
-		return LecternBlock.SHAPE_COLLISION;
+		return SHAPE_COLLISION;
 	}
 
 	@Override
 	protected @NotNull VoxelShape getOcclusionShape(@NotNull BlockState state)
 	{
-		return LecternBlock.SHAPE_COMMON;
+		return SHAPE_COLLISION;
 	}
 
 	@Override
@@ -129,10 +133,9 @@ public class WarpLecternBlock extends HorizontalDirectionalBlock implements Enti
 	}
 
 	@Override
-	protected void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean movedByPiston)
+	protected void affectNeighborsAfterRemoval(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, boolean movedByPiston)
 	{
-		super.onRemove(state, level, pos, newState, movedByPiston);
-		if (!state.is(newState.getBlock()) && state.getValue(BlockStateProperties.POWERED))
+		if (state.getValue(BlockStateProperties.POWERED))
 			level.updateNeighborsAt(pos.below(), this);
 	}
 

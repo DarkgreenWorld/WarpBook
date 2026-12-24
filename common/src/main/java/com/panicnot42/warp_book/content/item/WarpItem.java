@@ -18,9 +18,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 public class WarpItem extends Item implements IDeclareWarp, IColorable, Registration.ItemRegistry.IMustBeAddedToCreative
 {
@@ -62,9 +63,9 @@ public class WarpItem extends Item implements IDeclareWarp, IColorable, Registra
 	}
 
 	@Override
-	public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag tooltipFlag)
+	public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay tooltipDisplay, @NotNull Consumer<Component> tooltipAdder, @NotNull TooltipFlag tooltipFlag)
 	{
-		warp.addInformation(stack, context, tooltipComponents, tooltipFlag);
+		warp.addInformation(stack, context, tooltipAdder, tooltipFlag);
 	}
 	
 	public boolean canGoInBook() {

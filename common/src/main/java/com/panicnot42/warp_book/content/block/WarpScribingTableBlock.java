@@ -12,7 +12,6 @@ import com.panicnot42.warp_book.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -57,13 +56,5 @@ public class WarpScribingTableBlock extends Block implements EntityBlock
 					(containerId, inventory, menuPlayer) -> new MenuWarpScribingTable(containerId, inventory, table.items, ContainerLevelAccess.create(level, pos)),
 					table.components().getOrDefault(DataComponents.CUSTOM_NAME, getName())), pos, BlockPos.STREAM_CODEC);
 		return InteractionResult.SUCCESS;
-	}
-
-	@Override
-	protected void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean movedByPiston)
-	{
-		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof WarpScribingTableBlockEntity table)
-			Containers.dropContents(level, pos, table.items);
-		super.onRemove(state, level, pos, newState, movedByPiston);
 	}
 }

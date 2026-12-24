@@ -8,25 +8,41 @@
  */
 package com.panicnot42.warp_book.content.savedData;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.panicnot42.warp_book.Database;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 public class DeathSavedData extends SavedData
 {
+    private static final Codec<DeathSavedData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Entry.CODEC.listOf().optionalFieldOf(Database.SAVED_DATA_INFO_LIST, List.of())
+                    .forGetter(data -> data.POSITIONS.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList())
+    ).apply(instance, entries ->
+    {
+        DeathSavedData data = new DeathSavedData();
+        entries.forEach(entry -> data.POSITIONS.putIfAbsent(entry.uuid(), entry.pos()));
+        return data;
+    }));
+
+    private static final SavedDataType<DeathSavedData> TYPE = new SavedDataType<>(
+            Database.SAVED_DATA_FILE_NAME,
+            DeathSavedData::new,
+            CODEC,
+            null);
+
     public final Object2ObjectLinkedOpenHashMap<UUID, GlobalPos> POSITIONS = new Object2ObjectLinkedOpenHashMap<>();
 
     public DeathSavedData()
@@ -42,52 +58,7 @@ public class DeathSavedData extends SavedData
        ServerLevel level = server.getLevel(Level.OVERWORLD);
        if (level == null)
            return new DeathSavedData();
-       // The two argument Factory constructor is a NeoForge addition; vanilla wants the DataFixTypes too
-       return level.getDataStorage().computeIfAbsent(new Factory<>(
-               DeathSavedData::new,
-               (compoundTag, provider) -> DeathSavedData.load(compoundTag),
-               null), Database.SAVED_DATA_FILE_NAME);
-    }
-
-    @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries)
-    {
-        ListTag listTag = new ListTag();
-
-        POSITIONS.forEach((uuid, globalPos) ->
-        {
-            CompoundTag compoundTag = new CompoundTag();
-            GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, globalPos).ifSuccess(savedTag -> compoundTag.put(Database.SAVED_DATA_POSITION, savedTag));
-            UUIDUtil.CODEC.encodeStart(NbtOps.INSTANCE, uuid).ifSuccess(savedTag -> compoundTag.put(Database.SAVED_DATA_UUID, savedTag));
-            listTag.add(compoundTag);
-        });
-
-        tag.put(Database.SAVED_DATA_INFO_LIST, listTag);
-        return tag;
-    }
-
-    public static @NotNull DeathSavedData load(@NotNull CompoundTag tag)
-    {
-        DeathSavedData data = new DeathSavedData();
-
-        ListTag listTag = tag.getList(Database.SAVED_DATA_INFO_LIST, 10);
-        listTag.forEach(dynTag ->
-        {
-            if (dynTag instanceof CompoundTag compoundTag)
-            {
-                GlobalPos pos = GlobalPos.CODEC.parse(NbtOps.INSTANCE, compoundTag.get(Database.SAVED_DATA_POSITION)).
-                        result().
-                        orElse(null);
-                UUID uuid = UUIDUtil.CODEC.parse(NbtOps.INSTANCE, compoundTag.get(Database.SAVED_DATA_UUID)).
-                        result().
-                        orElse(null);
-
-                if (pos != null && uuid != null)
-                    data.POSITIONS.putIfAbsent(uuid, pos);
-            }
-        });
-        data.setDirty();
-        return data;
+       return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public void removeDeath(@NotNull UUID uuid)
@@ -97,5 +68,13 @@ public class DeathSavedData extends SavedData
             POSITIONS.trim();
             setDirty();
         }
+    }
+
+    private record Entry(UUID uuid, GlobalPos pos)
+    {
+        private static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.CODEC.fieldOf(Database.SAVED_DATA_UUID).forGetter(Entry::uuid),
+                GlobalPos.CODEC.fieldOf(Database.SAVED_DATA_POSITION).forGetter(Entry::pos)
+        ).apply(instance, Entry::new));
     }
 }

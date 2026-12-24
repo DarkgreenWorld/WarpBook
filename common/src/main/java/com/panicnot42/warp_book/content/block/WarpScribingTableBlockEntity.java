@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,5 +41,12 @@ public class WarpScribingTableBlockEntity extends BlockEntity
 	{
 		super.saveAdditional(tag, registries);
 		ContainerHelper.saveAllItems(tag, items.getItems(), registries);
+	}
+
+	@Override
+	public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state)
+	{
+		if (level != null)
+			Containers.dropContents(level, pos, items);
 	}
 }

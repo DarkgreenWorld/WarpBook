@@ -37,7 +37,7 @@ public class WarpingMobEffect extends MobEffect
 	{
 		MobEffectInstance warping = entity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(this));
 		if (!entity.level().isClientSide() && warping != null)
-			entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, warping.getDuration(), 0, true, false, false));
+			entity.addEffect(new MobEffectInstance(MobEffects.NAUSEA, warping.getDuration(), 0, true, false, false));
 	}
 
 	// Same rhythm as poison

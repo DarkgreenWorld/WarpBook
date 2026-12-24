@@ -22,7 +22,6 @@ import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,31 +59,26 @@ public class EventHandler
             		 /*|| stack.is(Registration.ItemRegistry.WARP_PAGE_ITEM_DEATHLY.get())*/
                )) return;
 
-            outer:
-            for (NonNullList<ItemStack> list : List.of(player.getInventory().items, player.getInventory().offhand))
+            for (ItemStack item : player.getInventory())
             {
-                for (int q = 0; q < list.size(); q++)
+                if (item.is(Registration.ItemRegistry.WARP_BOOK.get()) && WarpBookItem.getRespawnsLeft(item) > 0)
                 {
-                    ItemStack item = list.get(q);
-                    if (item.is(Registration.ItemRegistry.WARP_BOOK.get()) && WarpBookItem.getRespawnsLeft(item) > 0)
-                    {
-                    	WarpBookItem.decrRespawnsLeft(item);
-                    }
-                    /*
-                    else if(item.is(Registration.ItemRegistry.WARP_PAGE_ITEM_DEATHLY.get()))
-                    {
-                    	item.shrink(1);
-                    }
-                    */
-                    else continue;
-
-                    DeathSavedData data = DeathSavedData.getInstance(player.getServer());
-                    GlobalPos pos = new GlobalPos(player.level().dimension(),player.blockPosition());
-                    data.POSITIONS.put(player.getUUID(),pos);
-                    data.setDirty();
-
-                    break outer;
+                	WarpBookItem.decrRespawnsLeft(item);
                 }
+                /*
+                else if(item.is(Registration.ItemRegistry.WARP_PAGE_ITEM_DEATHLY.get()))
+                {
+                	item.shrink(1);
+                }
+                */
+                else continue;
+
+                DeathSavedData data = DeathSavedData.getInstance(player.getServer());
+                GlobalPos pos = new GlobalPos(player.level().dimension(),player.blockPosition());
+                data.POSITIONS.put(player.getUUID(),pos);
+                data.setDirty();
+
+                break;
             }
         }
     }
