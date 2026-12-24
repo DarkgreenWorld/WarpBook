@@ -19,7 +19,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -63,17 +63,17 @@ public class WarpPadBlock extends Block implements EntityBlock
 
 	// A bound page replaces whatever page the pad held before
 	@Override
-	protected @NotNull ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult)
+	protected @NotNull InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult)
 	{
 		if (!(stack.getItem() instanceof WarpPageItem page) || !page.hasValidData(stack))
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof WarpPadBlockEntity pad)
 		{
 			pad.setPage(stack.copyWithCount(1));
 			if (!player.getAbilities().instabuild)
 				stack.shrink(1);
 		}
-		return ItemInteractionResult.sidedSuccess(level.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 
 	// A warp made during movement packet handling can be undone so the pad warps from its tick
@@ -128,7 +128,7 @@ public class WarpPadBlock extends Block implements EntityBlock
 			return;
 		int cost = WarpDrive.experienceCost(activePlayer, target);
 		if (cost > WarpDrive.totalExperience(activePlayer))
-			activePlayer.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost));
+			activePlayer.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost), false);
 		else if (Database.warpDrive.processWarp(activePlayer, target) && cost > 0)
 			activePlayer.giveExperiencePoints(-cost);
 	}

@@ -84,7 +84,7 @@ public class WarpLecternBlock extends HorizontalDirectionalBlock implements Enti
 	}
 
 	@Override
-	protected @NotNull VoxelShape getOcclusionShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos)
+	protected @NotNull VoxelShape getOcclusionShape(@NotNull BlockState state)
 	{
 		return LecternBlock.SHAPE_COMMON;
 	}

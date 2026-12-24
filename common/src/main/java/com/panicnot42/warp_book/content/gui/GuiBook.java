@@ -23,6 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -128,7 +129,7 @@ public class GuiBook extends Screen
 
 		if (pos.isEmpty())
 		{
-			player.sendSystemMessage(Component.translatable(noPagesMessage));
+			player.displayClientMessage(Component.translatable(noPagesMessage), false);
 			this.onClose();
 			return;
 		}
@@ -228,7 +229,7 @@ public class GuiBook extends Screen
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		guiGraphics.blit(background, (width - xSize) / 2, bookTop, 20, 1, xSize, ySize);
+		guiGraphics.blit(RenderType::guiTextured, background, (width - xSize) / 2, bookTop, 20, 1, xSize, ySize, 256, 256);
 		if (prev != null)
 		{
 			prev.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -279,7 +280,7 @@ public class GuiBook extends Screen
 				if (!this.isForward)
 					j += 13;
 
-				guiGraphics.blit(texture, this.getX(), this.getY(), i, j, 23, 13);
+				guiGraphics.blit(RenderType::guiTextured, texture, this.getX(), this.getY(), i, j, 23, 13, 256, 256);
 			}
 		}
 	}

@@ -2,10 +2,10 @@
 	"type": "warp_book:shaped",
 	"category": "misc",
 	"key": {
-		"I": {"item": "minecraft:ink_sac"},
-		"E": {"item": "minecraft:echo_shard"},
-		"F": {"item": "minecraft:feather"},
-		"P": {"item": "minecraft:ender_pearl"}
+		"I": "minecraft:ink_sac",
+		"E": "minecraft:echo_shard",
+		"F": "minecraft:feather",
+		"P": "minecraft:ender_pearl"
 	},
 	"pattern": [
 		" I ",

@@ -13,7 +13,6 @@ import com.panicnot42.warp_book.content.core.WarpColors;
 import com.panicnot42.warp_book.registration.Registration;
 import com.panicnot42.warp_book.warps.Warp;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -97,16 +96,5 @@ public class WarpItem extends Item implements IDeclareWarp, IColorable, Registra
 	public boolean addToCreative()
 	{
 		return true;
-	}
-
-	@Override
-	public @NotNull String getDescriptionId()
-	{
-		return getDescription(this);
-	}
-
-	public static @NotNull String getDescription(Item item)
-	{
-		return BuiltInRegistries.ITEM.getKey(item).withPrefix("item.").toLanguageKey();
 	}
 }

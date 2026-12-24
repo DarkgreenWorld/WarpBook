@@ -61,7 +61,7 @@ public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity>
         poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
         poseStack.translate(0.0F, -0.125F, 0.0F);
         bookModel.setupAnim(0.0F, 0.1F, 0.9F, 1.2F);
-        bookModel.render(poseStack, book.buffer(bufferSource, RenderType::entitySolid), packedLight, packedOverlay, -1);
+        bookModel.renderToBuffer(poseStack, book.buffer(bufferSource, RenderType::entitySolid), packedLight, packedOverlay);
         poseStack.popPose();
     }
 }

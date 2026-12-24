@@ -2,8 +2,8 @@
 	"type": "warp_book:shapeless",
 	"category": "misc",
 	"ingredients": [
-		{"item": "minecraft:potion"},
-		{"item": "minecraft:paper"}
+		"minecraft:potion",
+		"minecraft:paper"
 	],
 	"result": {
 		"id": "warp_book:warp_page_unbound",

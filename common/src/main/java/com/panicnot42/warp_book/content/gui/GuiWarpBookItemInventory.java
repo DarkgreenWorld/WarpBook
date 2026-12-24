@@ -63,10 +63,10 @@ public class GuiWarpBookItemInventory extends AbstractContainerScreen<MenuWarpBo
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		int k = (width - imageWidth) / 2;
 		int l = (height - imageHeight) / 2;
-		guiGraphics.blit(menu.warpLectern ? warpLecternBackground : iconLocation, k, l, 0, 0, imageWidth, imageHeight);
+		guiGraphics.blit(RenderType::guiTextured, menu.warpLectern ? warpLecternBackground : iconLocation, k, l, 0, 0, imageWidth, imageHeight, 256, 256);
 		if (Database.deathPagesEnabled && !menu.warpLectern)
 		{
-			guiGraphics.blit(deathBox, k, l, 0, 0, imageWidth, imageHeight);
+			guiGraphics.blit(RenderType::guiTextured, deathBox, k, l, 0, 0, imageWidth, imageHeight, 256, 256);
 		}
 	}
 }

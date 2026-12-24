@@ -33,10 +33,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -53,6 +55,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 //import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -66,6 +69,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -104,11 +108,16 @@ public class Registration
     public static final class BlockRegistry
     {
         public static final Supplier<WarpLecternBlock> WARP_LECTERN = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_LECTERN,
-                () -> new WarpLecternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LECTERN)));
+                () -> new WarpLecternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LECTERN).setId(key(Database.BLOCK_NAME_WARP_LECTERN))));
         public static final Supplier<WarpScribingTableBlock> WARP_SCRIBING_TABLE = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
-                () -> new WarpScribingTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+                () -> new WarpScribingTableBlock(BlockBehaviour.Properties.of().setId(key(Database.BLOCK_NAME_WARP_SCRIBING_TABLE)).mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
         public static final Supplier<WarpPadBlock> WARP_PAD = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_PAD,
-                () -> new WarpPadBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+                () -> new WarpPadBlock(BlockBehaviour.Properties.of().setId(key(Database.BLOCK_NAME_WARP_PAD)).mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+
+        private static ResourceKey<Block> key(String name)
+        {
+            return ResourceKey.create(Registries.BLOCK, Database.rl(name));
+        }
 
         public static void makeFlammable()
         {
@@ -125,35 +134,35 @@ public class Registration
         // Must stay above the item fields
         public static final List<Supplier<? extends Item>> ITEMS = new ArrayList<>();
 
-        public static final Supplier<WarpBookItem> WARP_BOOK = item(Database.ITEM_NAME_WARP_BOOK, WarpBookItem :: new);
+        public static final Supplier<WarpBookItem> WARP_BOOK = item(Database.ITEM_NAME_WARP_BOOK, WarpBookItem::new);
 
-        public static final Supplier<UnboundWarpPageItem> WARP_PAGE_ITEM_UNBOUND = item(Database.ITEM_NAME_WARP_PAGE_UNBOUND, () -> new UnboundWarpPageItem(new Item.Properties()));
+        public static final Supplier<UnboundWarpPageItem> WARP_PAGE_ITEM_UNBOUND = item(Database.ITEM_NAME_WARP_PAGE_UNBOUND, UnboundWarpPageItem::new);
 
-        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_LOCATION = item(Database.ITEM_NAME_WARP_PAGE_LOCATION, () -> new WarpPageItem(new Item.Properties()).
+        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_LOCATION = item(Database.ITEM_NAME_WARP_PAGE_LOCATION, props -> new WarpPageItem(props).
                 setWarp(new WarpLocus()).
                 setCloneable(true));
 
-        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_PLAYER = item(Database.ITEM_NAME_WARP_PAGE_PLAYER, () -> new WarpPageItem(new Item.Properties()).
+        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_PLAYER = item(Database.ITEM_NAME_WARP_PAGE_PLAYER, props -> new WarpPageItem(props).
                 setWarp(new WarpPlayer()).
                 setCloneable(false));
 
-        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_HYPER = item(Database.ITEM_NAME_WARP_PAGE_HYPER, () -> new WarpPageItem(new Item.Properties()).
+        public static final Supplier<WarpPageItem> WARP_PAGE_ITEM_HYPER = item(Database.ITEM_NAME_WARP_PAGE_HYPER, props -> new WarpPageItem(props).
                 setWarp(new WarpHyper()).
                 setCloneable(true));
 
-        public static final Supplier<DeathlyWarpPageItem> WARP_PAGE_ITEM_DEATHLY = item(Database.ITEM_NAME_WARP_PAGE_DEATHLY, () -> new DeathlyWarpPageItem(new Item.Properties()));
+        public static final Supplier<DeathlyWarpPageItem> WARP_PAGE_ITEM_DEATHLY = item(Database.ITEM_NAME_WARP_PAGE_DEATHLY, DeathlyWarpPageItem::new);
 
-        public static final Supplier<Item> WARP_QUILL = item(Database.ITEM_NAME_WARP_QUILL, () -> new Item(new Item.Properties()));
+        public static final Supplier<Item> WARP_QUILL = item(Database.ITEM_NAME_WARP_QUILL, Item::new);
 
-        public static final Supplier<BlockItem> WARP_SCRIBING_TABLE = item(Database.BLOCK_NAME_WARP_SCRIBING_TABLE, () -> new BlockItem(BlockRegistry.WARP_SCRIBING_TABLE.get(), new Item.Properties()));
+        public static final Supplier<BlockItem> WARP_SCRIBING_TABLE = item(Database.BLOCK_NAME_WARP_SCRIBING_TABLE, props -> new BlockItem(BlockRegistry.WARP_SCRIBING_TABLE.get(), props.useBlockDescriptionPrefix()));
 
-        public static final Supplier<BlockItem> WARP_LECTERN = item(Database.BLOCK_NAME_WARP_LECTERN, () -> new BlockItem(BlockRegistry.WARP_LECTERN.get(), new Item.Properties()));
+        public static final Supplier<BlockItem> WARP_LECTERN = item(Database.BLOCK_NAME_WARP_LECTERN, props -> new BlockItem(BlockRegistry.WARP_LECTERN.get(), props.useBlockDescriptionPrefix()));
 
-        public static final Supplier<BlockItem> WARP_PAD = item(Database.BLOCK_NAME_WARP_PAD, () -> new BlockItem(BlockRegistry.WARP_PAD.get(), new Item.Properties()));
+        public static final Supplier<BlockItem> WARP_PAD = item(Database.BLOCK_NAME_WARP_PAD, props -> new BlockItem(BlockRegistry.WARP_PAD.get(), props.useBlockDescriptionPrefix()));
 
-        private static <T extends Item> Supplier<T> item(String name, Supplier<T> factory)
+        private static <T extends Item> Supplier<T> item(String name, Function<Item.Properties, T> factory)
         {
-            Supplier<T> supplier = register(BuiltInRegistries.ITEM, name, factory);
+            Supplier<T> supplier = register(BuiltInRegistries.ITEM, name, () -> factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Database.rl(name)))));
             ITEMS.add(supplier);
             return supplier;
         }

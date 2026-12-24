@@ -2,9 +2,9 @@
 	"type": "warp_book:shaped",
 	"category":"misc",
 	"key": {
-		"E": {"item":"minecraft:fermented_spider_eye"},
-		"D": {"item":"minecraft:diamond"},
-		"P": {"item":"warp_book:warp_page_unbound"}
+		"E": "minecraft:fermented_spider_eye",
+		"D": "minecraft:diamond",
+		"P": "warp_book:warp_page_unbound"
 	},
 	"pattern": [
 			"DPD",

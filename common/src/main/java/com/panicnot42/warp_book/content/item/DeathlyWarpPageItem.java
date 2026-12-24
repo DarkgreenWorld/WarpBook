@@ -44,10 +44,4 @@ public class DeathlyWarpPageItem extends Item implements IColorable, Registratio
 	{
 		return true;
 	}
-
-	@Override
-	public @NotNull String getDescriptionId()
-	{
-		return WarpItem.getDescription(this);
-	}
 }

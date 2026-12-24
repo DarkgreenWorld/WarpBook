@@ -12,10 +12,8 @@ import com.panicnot42.warp_book.content.core.WarpColors;
 import com.panicnot42.warp_book.warps.Warp;
 
 import net.minecraft.core.GlobalPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -38,7 +36,7 @@ public class WarpPageItem extends WarpItem
 	}
 
 	@Override
-	public @NotNull InteractionResultHolder<ItemStack> use(
+	public @NotNull InteractionResult use(
 			@NotNull Level level,
 			@NotNull Player player,
 			@NotNull InteractionHand usedHand)
@@ -56,7 +54,7 @@ public class WarpPageItem extends WarpItem
 			}
 		}
 
-		return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+		return InteractionResult.SUCCESS;
 	}
 	@Override
 	public boolean canGoInBook()

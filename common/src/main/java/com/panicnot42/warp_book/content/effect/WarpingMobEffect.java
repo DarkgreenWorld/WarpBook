@@ -49,12 +49,10 @@ public class WarpingMobEffect extends MobEffect
 	}
 
 	@Override
-	public boolean applyEffectTick(@NotNull LivingEntity entity, int amplifier)
+	public boolean applyEffectTick(@NotNull ServerLevel level, @NotNull LivingEntity entity, int amplifier)
 	{
-		if (!(entity.level() instanceof ServerLevel level))
-			return true;
 		if (entity.getHealth() > 1.0F)
-			entity.hurt(entity.damageSources().magic(), 1.0F);
+			entity.hurtServer(level, entity.damageSources().magic(), 1.0F);
 		if (entity.getRandom().nextInt(2) == 0)
 			teleportRandomly(entity, level);
 		return true;
@@ -66,7 +64,7 @@ public class WarpingMobEffect extends MobEffect
 		for (int i = 0; i < 16; i++)
 		{
 			double x = entity.getX() + (entity.getRandom().nextDouble() - 0.5) * 32.0;
-			double y = Mth.clamp(entity.getY() + (entity.getRandom().nextInt(32) - 16), level.getMinBuildHeight(), level.getMinBuildHeight() + level.getLogicalHeight() - 1);
+			double y = Mth.clamp(entity.getY() + (entity.getRandom().nextInt(32) - 16), level.getMinY(), level.getMinY() + level.getLogicalHeight() - 1);
 			double z = entity.getZ() + (entity.getRandom().nextDouble() - 0.5) * 32.0;
 			if (entity.isPassenger())
 				entity.stopRiding();

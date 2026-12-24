@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
@@ -33,7 +33,7 @@ public class WarpDrive
 	// Returns true once the player has been moved to the target
 	public boolean processWarp(@NotNull Player player, @NotNull GlobalPos globalPos) {
 		if (globalPos == null || globalPos.pos() == null) {
-			player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
+			player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
 			return false;
 		}
 
@@ -53,7 +53,7 @@ public class WarpDrive
 				warped = teleportToPos(player, serverLevel, globalPos.pos().getCenter(), null);
 				NetworkEngine.sendToPlayerNear(serverLevel, null, globalPos.pos().getCenter(), 64, newDim);
 			} else {
-				player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
+				player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
 				return false;
 			}
 		}
@@ -126,11 +126,11 @@ public class WarpDrive
 
 		BlockPos blockpos = BlockPos.containing(x, y, z);
 		if (!Level.isInSpawnableBounds(blockpos))
-			player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
+			player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
 		else {
 			float f = Mth.wrapDegrees(yaw);
 			float f1 = Mth.wrapDegrees(pitch);
-			if (player.teleportTo(level, x, y, z, EnumSet.noneOf(RelativeMovement.class), f, f1))
+			if (player.teleportTo(level, x, y, z, EnumSet.noneOf(Relative.class), f, f1, true))
 			{
 
 				player.setDeltaMovement(player.getDeltaMovement().multiply(1.0, 0.0, 1.0));

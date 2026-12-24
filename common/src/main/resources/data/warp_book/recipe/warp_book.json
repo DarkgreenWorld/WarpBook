@@ -2,8 +2,8 @@
 	"type": "warp_book:shapeless",
 	"category":"misc",
 	"ingredients": [
-		{"item":"minecraft:ender_pearl"},
-		{"item":"minecraft:book"}
+		"minecraft:ender_pearl",
+		"minecraft:book"
 	],
 	"result": {
 		"id": "warp_book:warp_book",

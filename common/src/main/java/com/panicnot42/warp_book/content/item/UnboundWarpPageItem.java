@@ -14,7 +14,7 @@ import com.panicnot42.warp_book.util.WarpUtils;
 import com.panicnot42.warp_book.warps.Warp;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,7 +41,7 @@ public class UnboundWarpPageItem extends WarpItem
 	}
 
 	@Override
-	public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand)
+	public @NotNull InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand usedHand)
 	{
 		ItemStack stack = player.getItemInHand(usedHand);
 
@@ -52,7 +52,7 @@ public class UnboundWarpPageItem extends WarpItem
 				ItemStack newPage = WarpUtils.bindItemStackToPlayer(new ItemStack(Registration.ItemRegistry.WARP_PAGE_ITEM_PLAYER.get()), player);
 				if(newPage == null || newPage.isEmpty())
 				{
-					return InteractionResultHolder.fail(stack);
+					return InteractionResult.FAIL;
 				}
 				
 				if (!player.addItem(newPage))
@@ -62,7 +62,7 @@ public class UnboundWarpPageItem extends WarpItem
 				}
 				if(!player.isCreative()) stack.shrink(1);
 			}
-			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+			return InteractionResult.SUCCESS;
 		}
 		else
 		{
@@ -70,7 +70,7 @@ public class UnboundWarpPageItem extends WarpItem
 				ClientHooks.openLocationNameGui(player, usedHand);
 		}
 
-		return InteractionResultHolder.success(stack);
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

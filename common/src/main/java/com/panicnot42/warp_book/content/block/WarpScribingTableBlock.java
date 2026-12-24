@@ -56,7 +56,7 @@ public class WarpScribingTableBlock extends Block implements EntityBlock
 			Services.PLATFORM.openMenu(serverPlayer, new SimpleMenuProvider(
 					(containerId, inventory, menuPlayer) -> new MenuWarpScribingTable(containerId, inventory, table.items, ContainerLevelAccess.create(level, pos)),
 					table.components().getOrDefault(DataComponents.CUSTOM_NAME, getName())), pos, BlockPos.STREAM_CODEC);
-		return InteractionResult.sidedSuccess(level.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

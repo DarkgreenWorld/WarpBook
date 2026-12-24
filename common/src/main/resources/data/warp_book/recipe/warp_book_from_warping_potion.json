@@ -2,8 +2,8 @@
 	"type": "warp_book:shaped",
 	"category": "misc",
 	"key": {
-		"P": {"item": "minecraft:potion"},
-		"B": {"item": "minecraft:book"}
+		"P": "minecraft:potion",
+		"B": "minecraft:book"
 	},
 	"pattern": [
 		" P ",

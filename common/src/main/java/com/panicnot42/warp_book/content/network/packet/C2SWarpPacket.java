@@ -74,7 +74,7 @@ public record C2SWarpPacket(UUID uuid, int index, boolean isMainHand, Optional<B
 					// The experience is taken only once the player has really moved
 					int cost = WarpDrive.experienceCost(targetPlayer, pos);
 					if (cost > WarpDrive.totalExperience(targetPlayer))
-						targetPlayer.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost));
+						targetPlayer.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost), false);
 					else if (Database.warpDrive.processWarp(targetPlayer, pos) && cost > 0)
 						targetPlayer.giveExperiencePoints(-cost);
 				}

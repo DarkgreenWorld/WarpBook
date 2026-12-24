@@ -2,9 +2,9 @@
 	"type": "warp_book:shaped",
 	"category": "redstone",
 	"key": {
-		"S": {"tag": "minecraft:wooden_slabs"},
-		"W": {"item": "warp_book:warp_book"},
-		"B": {"item": "minecraft:bookshelf"}
+		"S": "#minecraft:wooden_slabs",
+		"W": "warp_book:warp_book",
+		"B": "minecraft:bookshelf"
 	},
 	"pattern": [
 		"SWS",

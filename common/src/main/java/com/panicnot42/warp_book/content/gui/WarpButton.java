@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
@@ -56,13 +57,13 @@ public class WarpButton extends Button
             int halfHeight = this.height / 2;
 
             //Upper Left
-            guiGraphics.blitSprite(texture, this.getX(), this.getY(), halfWidth, halfHeight);
+            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX(), this.getY(), halfWidth, halfHeight);
             //Lower Left
-            guiGraphics.blitSprite(texture, this.getX(), this.getY() + halfHeight, halfWidth, halfHeight);
+            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX(), this.getY() + halfHeight, halfWidth, halfHeight);
             //Upper Right
-            guiGraphics.blitSprite(texture, this.getX() + halfWidth, this.getY(), halfWidth, halfHeight);
+            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX() + halfWidth, this.getY(), halfWidth, halfHeight);
             //Lower Right
-            guiGraphics.blitSprite(texture, this.getX() + halfWidth, this.getY() + halfHeight, halfWidth, halfHeight);
+            guiGraphics.blitSprite(RenderType::guiTextured, texture, this.getX() + halfWidth, this.getY() + halfHeight, halfWidth, halfHeight);
 
             int textColor = 0xFF646451;
 

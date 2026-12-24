@@ -22,7 +22,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,9 +41,9 @@ import java.util.stream.Collectors;
 public class WarpBookItem extends Item implements IColorable, Registration.ItemRegistry.IMustBeAddedToCreative
 {
 	
-	public WarpBookItem()
+	public WarpBookItem(@NotNull Item.Properties props)
 	{
-		super(new Item.Properties().stacksTo(1).
+		super(props.stacksTo(1).
 				component(DataComponents.CONTAINER, ItemContainerContents.EMPTY).
 				component(Registration.DataComponentRegistry.WARP_BOOK_DEATHLY.get(), 0));
 	}
@@ -55,7 +55,7 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 	}
 
 	@Override
-	public @NotNull InteractionResultHolder<ItemStack> use(
+	public @NotNull InteractionResult use(
 			@NotNull Level level,
 			@NotNull Player player,
 			@NotNull InteractionHand usedHand)
@@ -86,7 +86,7 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 				ClientHooks.openWarpBookGui(player, usedHand);
 		}
 
-		return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override
@@ -163,12 +163,6 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 	public boolean addToCreative()
 	{
 		return true;
-	}
-
-	@Override
-	public @NotNull String getDescriptionId()
-	{
-		return WarpItem.getDescription(this);
 	}
 
 	public static boolean inventoryIsEmpty(@NotNull List<ItemStack> list)

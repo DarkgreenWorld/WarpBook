@@ -25,21 +25,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
 // Extends minecraft:crafting_shaped with the rules that the static helpers below share across recipes
 public class WarpShapedRecipe extends ShapedRecipe
 {
-	// The pattern is kept here because ShapedRecipe hides its own
 	public static final MapCodec<WarpShapedRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-			Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
+			Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::group),
 			CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
 			ShapedRecipePattern.MAP_CODEC.forGetter(recipe -> recipe.pattern),
-			ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.getResultItem(null)),
+			ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
 			Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
 			Codec.BOOL.optionalFieldOf("warping_potion_test").forGetter(recipe -> recipe.warpingPotionTest),
 			Codec.BOOL.optionalFieldOf("death_pages_enabled").forGetter(recipe -> recipe.deathPagesEnabled)
@@ -47,24 +49,25 @@ public class WarpShapedRecipe extends ShapedRecipe
 
 	// Only the server gates death pages so the client copy of the recipe omits death_pages_enabled
 	public static final StreamCodec<RegistryFriendlyByteBuf, WarpShapedRecipe> STREAM_CODEC = StreamCodec.composite(
-			ByteBufCodecs.STRING_UTF8, ShapedRecipe::getGroup,
+			ByteBufCodecs.STRING_UTF8, ShapedRecipe::group,
 			CraftingBookCategory.STREAM_CODEC, ShapedRecipe::category,
 			ShapedRecipePattern.STREAM_CODEC, recipe -> recipe.pattern,
-			ItemStack.STREAM_CODEC, recipe -> recipe.getResultItem(null),
+			ItemStack.STREAM_CODEC, recipe -> recipe.result,
 			ByteBufCodecs.BOOL, ShapedRecipe::showNotification,
 			ByteBufCodecs.optional(ByteBufCodecs.BOOL), recipe -> recipe.warpingPotionTest,
 			(group, category, pattern, result, showNotification, warpingPotionTest) ->
 					new WarpShapedRecipe(group, category, pattern, result, showNotification, warpingPotionTest, Optional.empty()));
 
 	private final ShapedRecipePattern pattern;
+	private final ItemStack result;
 	private final Optional<Boolean> warpingPotionTest;
 	private final Optional<Boolean> deathPagesEnabled;
-	private NonNullList<Ingredient> shownIngredients;
 
 	public WarpShapedRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Optional<Boolean> warpingPotionTest, Optional<Boolean> deathPagesEnabled)
 	{
 		super(group, category, pattern, result, showNotification);
 		this.pattern = pattern;
+		this.result = result;
 		this.warpingPotionTest = warpingPotionTest;
 		this.deathPagesEnabled = deathPagesEnabled;
 	}
@@ -90,11 +93,14 @@ public class WarpShapedRecipe extends ShapedRecipe
 	}
 
 	@Override
-	public @NotNull NonNullList<Ingredient> getIngredients()
+	public @NotNull List<RecipeDisplay> display()
 	{
-		if (shownIngredients == null)
-			shownIngredients = showWarpingPotion(super.getIngredients());
-		return shownIngredients;
+		return List.of(new ShapedCraftingRecipeDisplay(
+				pattern.width(),
+				pattern.height(),
+				pattern.ingredients().stream().map(ingredient -> ingredient.map(WarpShapedRecipe::displayIngredient).orElse(SlotDisplay.Empty.INSTANCE)).toList(),
+				new SlotDisplay.ItemStackSlotDisplay(result),
+				new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
 	}
 
 	@Override
@@ -117,7 +123,7 @@ public class WarpShapedRecipe extends ShapedRecipe
 	}
 
 	@Override
-	public @NotNull RecipeSerializer<?> getSerializer()
+	public @NotNull RecipeSerializer<WarpShapedRecipe> getSerializer()
 	{
 		return Registration.RecipeSerializerRegistry.SHAPED.get();
 	}
@@ -141,14 +147,11 @@ public class WarpShapedRecipe extends ShapedRecipe
 	}
 
 	// The recipe book shows the warping potion because a plain potion ingredient appears uncraftable
-	static NonNullList<Ingredient> showWarpingPotion(NonNullList<Ingredient> ingredients)
+	static SlotDisplay displayIngredient(Ingredient ingredient)
 	{
-		ItemStack potion = new ItemStack(Items.POTION);
-		Ingredient warping = Ingredient.of(PotionContents.createItemStack(Items.POTION, BuiltInRegistries.POTION.wrapAsHolder(Registration.PotionRegistry.WARPING.get())));
-		NonNullList<Ingredient> shown = NonNullList.createWithCapacity(ingredients.size());
-		for (Ingredient ingredient : ingredients)
-			shown.add(ingredient.test(potion) ? warping : ingredient);
-		return shown;
+		if (ingredient.test(new ItemStack(Items.POTION)))
+			return new SlotDisplay.ItemStackSlotDisplay(PotionContents.createItemStack(Items.POTION, BuiltInRegistries.POTION.wrapAsHolder(Registration.PotionRegistry.WARPING.get())));
+		return ingredient.display();
 	}
 
 	// Potions leave a bottle like honey does and warp books return their deathly pages

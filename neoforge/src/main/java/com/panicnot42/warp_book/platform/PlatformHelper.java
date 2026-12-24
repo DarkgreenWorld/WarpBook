@@ -53,6 +53,7 @@ import java.util.function.BiFunction;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public class PlatformHelper implements IPlatformHelper {
@@ -97,7 +98,7 @@ public class PlatformHelper implements IPlatformHelper {
     @Override
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... blocks) {
 
-        return BlockEntityType.Builder.<T>of(factory::apply, blocks).build(null);
+        return new BlockEntityType<>(factory::apply, Set.of(blocks));
     }
 
     @Override
