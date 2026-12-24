@@ -40,7 +40,7 @@ public class MenuWarpScribingTable extends AbstractContainerMenu
 
 		addSlot(inputSlot(0, 16, 48, stack -> copyCost(stack) > 0));
 		addSlot(inputSlot(1, 80, 24, stack -> stack.getItem() instanceof UnboundWarpPageItem));
-		addSlot(inputSlot(2, 80, 72, stack -> stack.getItem() instanceof WarpBookItem && WarpBookItem.getContent(stack).nonEmptyStream().findAny().isEmpty() && WarpBookItem.getRespawnsLeft(stack) == 0));
+		addSlot(inputSlot(2, 80, 72, stack -> stack.getItem() instanceof WarpBookItem && WarpBookItem.getContent(stack).nonEmptyItemCopyStream().findAny().isEmpty() && WarpBookItem.getRespawnsLeft(stack) == 0));
 		addSlot(new Slot(result, 0, 144, 48)
 		{
 			@Override

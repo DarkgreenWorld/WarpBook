@@ -21,6 +21,7 @@ import com.panicnot42.warp_book.content.network.packet.C2STurnLecternPagePacket;
 import com.panicnot42.warp_book.platform.services.IPlatformHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +30,8 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -53,6 +56,7 @@ import java.util.function.BiFunction;
 
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -100,6 +104,16 @@ public class PlatformHelper implements IPlatformHelper {
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... blocks) {
 
         return new BlockEntityType<>(factory::apply, Set.of(blocks));
+    }
+
+    @Override
+    public CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, Supplier<List<ItemStack>> items) {
+
+        return CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                .title(title)
+                .icon(icon)
+                .displayItems((parameters, output) -> output.acceptAll(items.get()))
+                .build();
     }
 
     @Override
@@ -158,9 +172,9 @@ public class PlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public @Nullable Vec3 fireTeleportEvent(Player player, double x, double y, double z) {
+    public @Nullable Vec3 fireTeleportEvent(Player player, ServerLevel level, double x, double y, double z) {
 
-        EntityTeleportEvent.TeleportCommand event = EventHooks.onEntityTeleportCommand(player, x, y, z);
+        EntityTeleportEvent.TeleportCommand event = EventHooks.onEntityTeleportCommand(player, level, x, y, z);
         return event.isCanceled() ? null : new Vec3(event.getTargetX(), event.getTargetY(), event.getTargetZ());
     }
 }

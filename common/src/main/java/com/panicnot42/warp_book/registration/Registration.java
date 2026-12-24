@@ -23,6 +23,7 @@ import com.panicnot42.warp_book.content.item.DeathlyWarpPageItem;
 import com.panicnot42.warp_book.content.item.UnboundWarpPageItem;
 import com.panicnot42.warp_book.content.item.WarpBookItem;
 import com.panicnot42.warp_book.content.item.WarpPageItem;
+import com.panicnot42.warp_book.mixin.MixinFireBlock;
 import com.panicnot42.warp_book.platform.Services;
 import com.panicnot42.warp_book.warps.WarpHyper;
 import com.panicnot42.warp_book.warps.WarpLocus;
@@ -60,7 +61,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.material.MapColor;
 import com.mojang.datafixers.util.Pair;
 
@@ -121,7 +121,7 @@ public class Registration
 
         public static void makeFlammable()
         {
-            ((FireBlock) Blocks.FIRE).setFlammable(WARP_LECTERN.get(), 30, 20);
+            ((MixinFireBlock) Blocks.FIRE).warp_book$setFlammable(WARP_LECTERN.get(), 30, 20);
         }
 
         static void init()
@@ -193,19 +193,14 @@ public class Registration
 
     public static final class CreativeTabRegistry
     {
-        // The no-arg builder is a NeoForge addition, so use the vanilla one
-        public static final Supplier<CreativeModeTab> MAIN_TAB = register(BuiltInRegistries.CREATIVE_MODE_TAB, "main", () -> CreativeModeTab.
-                        builder(CreativeModeTab.Row.TOP, 0).
-                        title(Component.translatable(Database.CREATIVE_TAB_TITLE)).
-                        icon(() -> ItemRegistry.WARP_BOOK.get().getDefaultInstance()).
-                        displayItems((parameters, output) ->
-                                output.acceptAll(ItemRegistry.ITEMS.stream().
-                                        map(Supplier::get).
-                                        filter(item -> !(item instanceof ItemRegistry.IMustBeAddedToCreative toCreative) || toCreative.addToCreative()).
-                                        map(Item :: getDefaultInstance).
-                                        toList())).
-                        build()
-                );
+        public static final Supplier<CreativeModeTab> MAIN_TAB = register(BuiltInRegistries.CREATIVE_MODE_TAB, "main", () -> Services.PLATFORM.createCreativeTab(
+                Component.translatable(Database.CREATIVE_TAB_TITLE),
+                () -> ItemRegistry.WARP_BOOK.get().getDefaultInstance(),
+                () -> ItemRegistry.ITEMS.stream().
+                        map(Supplier::get).
+                        filter(item -> !(item instanceof ItemRegistry.IMustBeAddedToCreative toCreative) || toCreative.addToCreative()).
+                        map(Item :: getDefaultInstance).
+                        toList()));
 
         static void init()
         {
@@ -253,20 +248,7 @@ public class Registration
 
         private static <T extends Recipe<?>> RecipeSerializer<T> serializer(MapCodec<T> codec, StreamCodec<RegistryFriendlyByteBuf, T> streamCodec)
         {
-            return new RecipeSerializer<>()
-            {
-                @Override
-                public @NotNull MapCodec<T> codec()
-                {
-                    return codec;
-                }
-
-                @Override
-                public @NotNull StreamCodec<RegistryFriendlyByteBuf, T> streamCodec()
-                {
-                    return streamCodec;
-                }
-            };
+            return new RecipeSerializer<>(codec, streamCodec);
         }
 
         static void init()

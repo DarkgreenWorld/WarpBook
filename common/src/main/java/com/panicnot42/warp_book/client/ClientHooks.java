@@ -7,10 +7,13 @@
  */
 package com.panicnot42.warp_book.client;
 
+import com.panicnot42.warp_book.content.block.WarpPadBlock;
 import com.panicnot42.warp_book.content.gui.GuiBook;
 import com.panicnot42.warp_book.content.gui.GuiWaypointName;
 import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,12 +25,15 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import com.panicnot42.warp_book.content.network.NetworkEngine;
 import com.panicnot42.warp_book.content.network.packet.C2SLecternBookPacket;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -104,10 +110,33 @@ public final class ClientHooks
 			warpBookLecterns.remove(pos);
 	}
 
+	public static List<BlockTintSource> warpPadTintSources()
+	{
+		return List.of(warpPadTintSource(0), warpPadTintSource(1));
+	}
+
+	private static BlockTintSource warpPadTintSource(int tintIndex)
+	{
+		return new BlockTintSource()
+		{
+			@Override
+			public int color(@NotNull BlockState state)
+			{
+				return WarpPadBlock.getColor(null, null, tintIndex);
+			}
+
+			@Override
+			public int colorInWorld(@NotNull BlockState state, @NotNull BlockAndTintGetter level, @NotNull BlockPos pos)
+			{
+				return WarpPadBlock.getColor(level, pos, tintIndex);
+			}
+		};
+	}
+
 	public static void playWarpEffect(Player player, boolean enter, float x, float y, float z)
 	{
 		Level level = player.level();
-		RandomSource rand = level.random;
+		RandomSource rand = level.getRandom();
 		int particles = (2 - Minecraft.getInstance().options.particles().get().ordinal()) * 50;
 		if (enter)
 		{

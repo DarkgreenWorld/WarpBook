@@ -23,8 +23,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -37,6 +37,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -45,6 +47,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import java.util.List;
 import java.util.function.BiFunction;
 
 import java.nio.file.Path;
@@ -87,16 +90,26 @@ public class PlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public <T extends AbstractContainerMenu, D> MenuType<T> createMenuType(MenuFactory<T, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> dataCodec) {
+    public CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, Supplier<List<ItemStack>> items) {
 
-        return new ExtendedScreenHandlerType<>(factory::create, dataCodec);
+        return CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                .title(title)
+                .icon(icon)
+                .displayItems((parameters, output) -> output.acceptAll(items.get()))
+                .build();
     }
 
-    // The codec already lives on the ExtendedScreenHandlerType, Fabric only asks for the data
+    @Override
+    public <T extends AbstractContainerMenu, D> MenuType<T> createMenuType(MenuFactory<T, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> dataCodec) {
+
+        return new ExtendedMenuType<>(factory::create, dataCodec);
+    }
+
+    // The codec already lives on the ExtendedMenuType, Fabric only asks for the data
     @Override
     public <D> void openMenu(ServerPlayer player, MenuProvider provider, D data, StreamCodec<? super RegistryFriendlyByteBuf, D> dataCodec) {
 
-        player.openMenu(new ExtendedScreenHandlerFactory<D>() {
+        player.openMenu(new ExtendedMenuProvider<D>() {
 
             @Override
             public D getScreenOpeningData(ServerPlayer openingPlayer) {
@@ -120,14 +133,14 @@ public class PlatformHelper implements IPlatformHelper {
 
     public static void registerPackets() {
 
-        PayloadTypeRegistry.playS2C().register(S2CPacketEffect.TYPE, S2CPacketEffect.STREAM_CODEC);
-        PayloadTypeRegistry.playS2C().register(S2COpenLecternPacket.TYPE, S2COpenLecternPacket.STREAM_CODEC);
-        PayloadTypeRegistry.playS2C().register(S2CLecternBookPacket.TYPE, S2CLecternBookPacket.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(C2SWarpPacket.TYPE, C2SWarpPacket.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(C2SCoordsNamePacket.TYPE, C2SCoordsNamePacket.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(C2STakeBookPacket.TYPE, C2STakeBookPacket.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(C2SLecternBookPacket.TYPE, C2SLecternBookPacket.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(C2STurnLecternPagePacket.TYPE, C2STurnLecternPagePacket.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(S2CPacketEffect.TYPE, S2CPacketEffect.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(S2COpenLecternPacket.TYPE, S2COpenLecternPacket.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(S2CLecternBookPacket.TYPE, S2CLecternBookPacket.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(C2SWarpPacket.TYPE, C2SWarpPacket.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(C2SCoordsNamePacket.TYPE, C2SCoordsNamePacket.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(C2STakeBookPacket.TYPE, C2STakeBookPacket.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(C2SLecternBookPacket.TYPE, C2SLecternBookPacket.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(C2STurnLecternPagePacket.TYPE, C2STurnLecternPagePacket.STREAM_CODEC);
 
         // Fabric calls these on the server thread; the S2C receiver is registered in ClientHandler
         ServerPlayNetworking.registerGlobalReceiver(C2SWarpPacket.TYPE, (packet, context) -> packet.handle(context.player()));
@@ -166,7 +179,7 @@ public class PlatformHelper implements IPlatformHelper {
 
     // Fabric has no teleport event, so nothing can adjust or cancel the warp
     @Override
-    public @Nullable Vec3 fireTeleportEvent(Player player, double x, double y, double z) {
+    public @Nullable Vec3 fireTeleportEvent(Player player, ServerLevel level, double x, double y, double z) {
 
         return new Vec3(x, y, z);
     }

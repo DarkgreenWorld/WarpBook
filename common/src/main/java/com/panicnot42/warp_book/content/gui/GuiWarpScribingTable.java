@@ -9,7 +9,7 @@ package com.panicnot42.warp_book.content.gui;
 
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.gui.inventory.MenuWarpScribingTable;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -23,21 +23,14 @@ public class GuiWarpScribingTable extends AbstractContainerScreen<MenuWarpScribi
 
 	public GuiWarpScribingTable(MenuWarpScribingTable menu, Inventory inventory, Component title)
 	{
-		super(menu, inventory, title);
-		imageHeight = 180;
+		super(menu, inventory, title, DEFAULT_IMAGE_WIDTH, 180);
 		inventoryLabelY = imageHeight - 94;
 	}
 
 	@Override
-	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
-		super.render(guiGraphics, mouseX, mouseY, partialTick);
-		renderTooltip(guiGraphics, mouseX, mouseY);
-	}
-
-	@Override
-	protected void renderBg(@NotNull GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY)
-	{
+		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 	}
 }

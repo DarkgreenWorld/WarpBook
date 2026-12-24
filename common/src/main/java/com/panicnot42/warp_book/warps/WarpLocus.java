@@ -41,7 +41,7 @@ public class WarpLocus extends Warp
 		}
 		else
 		{
-			player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
+			player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
 		}
 		return null;
 	}

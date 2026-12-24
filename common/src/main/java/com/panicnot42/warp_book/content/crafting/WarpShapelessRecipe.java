@@ -12,82 +12,64 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.panicnot42.warp_book.registration.Registration;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.NormalCraftingRecipe;
 import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
 
 // minecraft:crafting_shapeless with the same shared rules as WarpShapedRecipe
-public class WarpShapelessRecipe implements CraftingRecipe
+public class WarpShapelessRecipe extends NormalCraftingRecipe
 {
 	public static final MapCodec<WarpShapelessRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-			Codec.STRING.optionalFieldOf("group", "").forGetter(WarpShapelessRecipe::group),
-			CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(WarpShapelessRecipe::category),
-			ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
+			Recipe.CommonInfo.MAP_CODEC.forGetter(recipe -> recipe.commonInfo),
+			CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(recipe -> recipe.bookInfo),
+			ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
 			Ingredient.CODEC.listOf(1, 9).fieldOf("ingredients").forGetter(recipe -> recipe.ingredients),
 			Codec.BOOL.optionalFieldOf("warping_potion_test").forGetter(recipe -> recipe.warpingPotionTest)
 	).apply(instance, WarpShapelessRecipe::new));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, WarpShapelessRecipe> STREAM_CODEC = StreamCodec.composite(
-			ByteBufCodecs.STRING_UTF8, WarpShapelessRecipe::group,
-			CraftingBookCategory.STREAM_CODEC, WarpShapelessRecipe::category,
-			ItemStack.STREAM_CODEC, recipe -> recipe.result,
+			Recipe.CommonInfo.STREAM_CODEC, recipe -> recipe.commonInfo,
+			CraftingRecipe.CraftingBookInfo.STREAM_CODEC, recipe -> recipe.bookInfo,
+			ItemStackTemplate.STREAM_CODEC, recipe -> recipe.result,
 			Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), recipe -> recipe.ingredients,
 			ByteBufCodecs.optional(ByteBufCodecs.BOOL), recipe -> recipe.warpingPotionTest,
 			WarpShapelessRecipe::new);
 
-	private final String group;
-	private final CraftingBookCategory category;
-	private final ItemStack result;
+	private final ItemStackTemplate result;
 	private final List<Ingredient> ingredients;
 	private final Optional<Boolean> warpingPotionTest;
-	private @Nullable PlacementInfo placementInfo;
 
-	public WarpShapelessRecipe(String group, CraftingBookCategory category, ItemStack result, List<Ingredient> ingredients, Optional<Boolean> warpingPotionTest)
+	public WarpShapelessRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, ItemStackTemplate result, List<Ingredient> ingredients, Optional<Boolean> warpingPotionTest)
 	{
-		this.group = group;
-		this.category = category;
+		super(commonInfo, bookInfo);
 		this.result = result;
 		this.ingredients = ingredients;
 		this.warpingPotionTest = warpingPotionTest;
 	}
 
 	@Override
-	public @NotNull String group()
+	protected @NotNull PlacementInfo createPlacementInfo()
 	{
-		return group;
-	}
-
-	@Override
-	public @NotNull CraftingBookCategory category()
-	{
-		return category;
-	}
-
-	@Override
-	public @NotNull PlacementInfo placementInfo()
-	{
-		if (placementInfo == null)
-			placementInfo = PlacementInfo.create(ingredients);
-		return placementInfo;
+		return PlacementInfo.create(ingredients);
 	}
 
 	@Override
@@ -102,9 +84,9 @@ public class WarpShapelessRecipe implements CraftingRecipe
 	}
 
 	@Override
-	public @NotNull ItemStack assemble(@NotNull CraftingInput input, HolderLookup.@NotNull Provider registries)
+	public @NotNull ItemStack assemble(@NotNull CraftingInput input)
 	{
-		return result.copy();
+		return result.create();
 	}
 
 	@Override
@@ -119,7 +101,7 @@ public class WarpShapelessRecipe implements CraftingRecipe
 	@Override
 	public @NotNull NonNullList<ItemStack> getRemainingItems(@NotNull CraftingInput input)
 	{
-		return WarpShapedRecipe.remainingItems(CraftingRecipe.super.getRemainingItems(input), input);
+		return WarpShapedRecipe.remainingItems(super.getRemainingItems(input), input);
 	}
 
 	@Override

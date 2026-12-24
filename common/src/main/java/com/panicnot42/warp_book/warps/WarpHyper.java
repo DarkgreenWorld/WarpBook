@@ -38,11 +38,11 @@ public class WarpHyper extends Warp
 			WaypointSavedData.Waypoint waypoint = WaypointSavedData.getInstance(player.level().getServer()).WAYPOINTS.get(name);
 			if (waypoint != null)
 				return waypoint.pos();
-			player.displayClientMessage(Component.translatable(Database.HELP_WAYPOINT_DOES_NOT_EXIST, name), false);
+			player.sendSystemMessage(Component.translatable(Database.HELP_WAYPOINT_DOES_NOT_EXIST, name));
 		}
 		else
 		{
-			player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
+			player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
 		}
 		return null;
 	}

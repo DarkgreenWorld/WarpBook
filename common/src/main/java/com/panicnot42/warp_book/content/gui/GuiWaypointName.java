@@ -10,7 +10,7 @@ package com.panicnot42.warp_book.content.gui;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.network.NetworkEngine;
 import com.panicnot42.warp_book.content.network.packet.C2SCoordsNamePacket;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -74,10 +74,10 @@ public class GuiWaypointName extends Screen
 	}
 
 	@Override
-	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
-		super.render(guiGraphics, mouseX, mouseY, partialTick);
-		guiGraphics.drawCenteredString(font, Component.translatable(Database.GUI_TEXT_BIND_PAGE), width / 2, 20, 0xFFFFFFFF);
-		guiGraphics.drawString(font, Component.translatable(Database.GUI_TEXT_NAME_WAYPOINT), width / 2 - 150, 47, 0xFFA0A0A0);
+		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+		guiGraphics.centeredText(font, Component.translatable(Database.GUI_TEXT_BIND_PAGE), width / 2, 20, 0xFFFFFFFF);
+		guiGraphics.text(font, Component.translatable(Database.GUI_TEXT_NAME_WAYPOINT), width / 2 - 150, 47, 0xFFA0A0A0);
 	}
 }

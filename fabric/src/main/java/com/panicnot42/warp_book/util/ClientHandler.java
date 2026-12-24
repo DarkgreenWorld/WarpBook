@@ -9,7 +9,6 @@
 package com.panicnot42.warp_book.util;
 
 import com.panicnot42.warp_book.client.ClientHooks;
-import com.panicnot42.warp_book.content.block.WarpPadBlock;
 import com.panicnot42.warp_book.content.gui.GuiWarpScribingTable;
 import com.panicnot42.warp_book.content.gui.GuiWarpBookItemInventory;
 import com.panicnot42.warp_book.content.network.packet.S2COpenLecternPacket;
@@ -20,11 +19,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
 import com.panicnot42.warp_book.client.WarpLecternRenderer;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -39,9 +36,7 @@ public class ClientHandler implements ClientModInitializer
 		BlockEntityRenderers.register(Registration.BlockEntityRegistry.WARP_LECTERN.get(), WarpLecternRenderer :: new);
 		BlockEntityRenderers.register(BlockEntityType.LECTERN, WarpLecternRenderer :: new);
 
-		ColorProviderRegistry.BLOCK.register((state, level, pos, tintIndex) -> WarpPadBlock.getColor(level, pos, tintIndex), Registration.BlockRegistry.WARP_PAD.get());
-		// Fabric ignores the render_type field of the block model
-		BlockRenderLayerMap.putBlock(Registration.BlockRegistry.WARP_PAD.get(), ChunkSectionLayer.CUTOUT);
+		BlockColorRegistry.register(ClientHooks.warpPadTintSources(), Registration.BlockRegistry.WARP_PAD.get());
 
 		// Fabric calls this on the client thread
 		ClientPlayNetworking.registerGlobalReceiver(S2CPacketEffect.TYPE, (packet, context) -> packet.handle(context.player()));

@@ -24,7 +24,7 @@ import java.util.function.Function;
 public class Database
 {
 	public static final String MOD_ID = "warp_book";
-	public static final String VERSION = "1.21.11";
+	public static final String VERSION = "26.1";
 	public static final String NAME = "Warp Book";
 
 	public static WarpDrive warpDrive = new WarpDrive();
@@ -117,8 +117,8 @@ public class Database
 	public static final String HELP_WAYPOINT_LIST_PAGE = rl("help.waypointlist.page").toLanguageKey();
 	public static final String HELP_WAYPOINT_LIST_ENTRY = rl("help.waypointlist.entry").toLanguageKey();
 
-	public static final String SAVED_DATA_FILE_NAME = rl("saved_data").toDebugFileName();
-	public static final String SAVED_DATA_WAYPOINTS_FILE_NAME = rl("waypoints").toDebugFileName();
+	public static final Identifier SAVED_DATA_FILE_NAME = rl("saved_data");
+	public static final Identifier SAVED_DATA_WAYPOINTS_FILE_NAME = rl("waypoints");
 	public static final String SAVED_DATA_WAYPOINTS = "waypoints";
 	public static final String SAVED_DATA_INFO_LIST = "info_list";
 	public static final String SAVED_DATA_UUID = "uuid";

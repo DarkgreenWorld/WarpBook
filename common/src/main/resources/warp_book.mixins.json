@@ -2,9 +2,9 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.panicnot42.warp_book.mixin",
-  "refmap": "${mod_id}.refmap.json",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "MixinFireBlock",
     "MixinLecternBlockEntity"
   ],
   "client": [],

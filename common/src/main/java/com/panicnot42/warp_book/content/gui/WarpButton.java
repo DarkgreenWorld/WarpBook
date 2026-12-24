@@ -10,7 +10,7 @@ package com.panicnot42.warp_book.content.gui;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -34,7 +34,7 @@ public class WarpButton extends Button
      * Draws this button to the screen.
      */
     @Override
-    protected void renderContents(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
     {
         if (this.visible)
         {
@@ -65,12 +65,12 @@ public class WarpButton extends Button
                 double phase = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * time / duration)) / 2.0 + 0.5;
                 double offset = Mth.lerp(phase, 0.0, overflow);
                 guiGraphics.enableScissor(minX, this.getY(), maxX, this.getY() + this.height);
-                guiGraphics.drawString(font, message, minX - (int) offset, textY, textColor, false);
+                guiGraphics.text(font, message, minX - (int) offset, textY, textColor, false);
                 guiGraphics.disableScissor();
             }
             else
             {
-                guiGraphics.drawString(font, message, this.getX() + (this.width - textWidth) / 2, textY, textColor, false);
+                guiGraphics.text(font, message, this.getX() + (this.width - textWidth) / 2, textY, textColor, false);
             }
         }
     }

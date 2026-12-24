@@ -21,12 +21,19 @@ import org.jetbrains.annotations.NotNull;
 public class WarpScribingTableBlockEntity extends BlockEntity
 {
 	// Template, unbound pages and the empty cover
-	public final SimpleContainer items = new SimpleContainer(3);
+	public final SimpleContainer items = new SimpleContainer(3)
+	{
+		@Override
+		public void setChanged()
+		{
+			super.setChanged();
+			WarpScribingTableBlockEntity.this.setChanged();
+		}
+	};
 
 	public WarpScribingTableBlockEntity(BlockPos pos, BlockState state)
 	{
 		super(BlockEntityRegistry.WARP_SCRIBING_TABLE.get(), pos, state);
-		items.addListener(container -> setChanged());
 	}
 
 	@Override

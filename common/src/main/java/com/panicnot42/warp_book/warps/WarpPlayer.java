@@ -50,12 +50,12 @@ public class WarpPlayer extends Warp
 			}
 			else
 			{
-				player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_PLAYER_NOTFOUND), false);
+				player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_PLAYER_NOTFOUND));
 			}
 		}
 		else
 		{
-			player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_PLAYER), false);
+			player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_PLAYER));
 		}
 
 		return null;

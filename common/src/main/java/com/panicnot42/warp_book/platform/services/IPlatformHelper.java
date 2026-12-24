@@ -11,6 +11,7 @@ package com.panicnot42.warp_book.platform.services;
 import com.panicnot42.warp_book.content.network.packet.IPacket;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
@@ -26,6 +29,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import java.util.List;
 import java.util.function.BiFunction;
 
 import java.nio.file.Path;
@@ -71,6 +75,9 @@ public interface IPlatformHelper {
     // BlockEntityType.Builder.of takes a supplier type that is package private in vanilla
     <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... blocks);
 
+    // CreativeModeTab.Output is protected in vanilla and widened by both loaders
+    CreativeModeTab createCreativeTab(Component title, Supplier<ItemStack> icon, Supplier<List<ItemStack>> items);
+
     // The client side menu is built from extra data sent by the server
     <T extends AbstractContainerMenu, D> MenuType<T> createMenuType(MenuFactory<T, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> dataCodec);
 
@@ -86,7 +93,7 @@ public interface IPlatformHelper {
 
     // Lets other mods adjust the target, null means the teleport was cancelled
     @Nullable
-    Vec3 fireTeleportEvent(Player player, double x, double y, double z);
+    Vec3 fireTeleportEvent(Player player, ServerLevel level, double x, double y, double z);
 
     @FunctionalInterface
     interface MenuFactory<T extends AbstractContainerMenu, D> {

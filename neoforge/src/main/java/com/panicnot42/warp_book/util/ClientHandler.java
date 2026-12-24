@@ -9,7 +9,6 @@ package com.panicnot42.warp_book.util;
 
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.client.ClientHooks;
-import com.panicnot42.warp_book.content.block.WarpPadBlock;
 import com.panicnot42.warp_book.content.gui.GuiWarpScribingTable;
 import com.panicnot42.warp_book.content.gui.GuiWarpBookItemInventory;
 import com.panicnot42.warp_book.registration.Registration;
@@ -37,9 +36,9 @@ public class ClientHandler
 	}
 
 	@SubscribeEvent
-	public static void registerBlockColor(@NotNull final RegisterColorHandlersEvent.Block event)
+	public static void registerBlockColor(@NotNull final RegisterColorHandlersEvent.BlockTintSources event)
 	{
-		event.register((state, level, pos, tintIndex) -> WarpPadBlock.getColor(level, pos, tintIndex), Registration.BlockRegistry.WARP_PAD.get());
+		event.register(ClientHooks.warpPadTintSources(), Registration.BlockRegistry.WARP_PAD.get());
 	}
 
 	@SubscribeEvent

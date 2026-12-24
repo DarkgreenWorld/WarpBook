@@ -33,7 +33,7 @@ public class WarpDrive
 	// Returns true once the player has been moved to the target
 	public boolean processWarp(@NotNull Player player, @NotNull GlobalPos globalPos) {
 		if (globalPos == null || globalPos.pos() == null) {
-			player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
+			player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
 			return false;
 		}
 
@@ -53,7 +53,7 @@ public class WarpDrive
 				warped = teleportToPos(player, serverLevel, globalPos.pos().getCenter(), null);
 				NetworkEngine.sendToPlayerNear(serverLevel, null, globalPos.pos().getCenter(), 64, newDim);
 			} else {
-				player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
+				player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
 				return false;
 			}
 		}
@@ -115,7 +115,7 @@ public class WarpDrive
 			float pitch
 	)
 	{
-		Vec3 target = Services.PLATFORM.fireTeleportEvent(player, x, y, z);
+		Vec3 target = Services.PLATFORM.fireTeleportEvent(player, level, x, y, z);
 		if (target == null)
 		{
 			return false;
@@ -126,7 +126,7 @@ public class WarpDrive
 
 		BlockPos blockpos = BlockPos.containing(x, y, z);
 		if (!Level.isInSpawnableBounds(blockpos))
-			player.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION), false);
+			player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
 		else {
 			float f = Mth.wrapDegrees(yaw);
 			float f1 = Mth.wrapDegrees(pitch);

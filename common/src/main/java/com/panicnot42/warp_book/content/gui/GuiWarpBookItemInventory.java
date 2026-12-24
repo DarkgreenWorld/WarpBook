@@ -11,7 +11,7 @@ import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.gui.inventory.container.ContainerWarpBook;
 import com.panicnot42.warp_book.content.gui.inventory.MenuWarpBook;
 import com.panicnot42.warp_book.content.gui.inventory.SlotWarpBook;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -30,39 +30,30 @@ public class GuiWarpBookItemInventory extends AbstractContainerScreen<MenuWarpBo
 	
 	public GuiWarpBookItemInventory(MenuWarpBook warpBookContainerItem, Inventory player, Component title)
 	{
-		super(warpBookContainerItem, player, title);
+		super(warpBookContainerItem, player, title, 194, 222);
 		inventory = warpBookContainerItem.inventory;
-		imageWidth = 194;
-		imageHeight = 222;
 	}
 
 	@Override
-	protected void renderLabels(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY)
+	protected void extractLabels(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY)
 	{
 		Component s = menu.warpLectern ? title : inventory.getName();
-		guiGraphics.drawString(font, s, (imageWidth - 18) / 2 - font.width(s) / 2, 6, 0xFF404040, false);
+		guiGraphics.text(font, s, (imageWidth - 18) / 2 - font.width(s) / 2, 6, 0xFF404040, false);
 	}
 
 	@Override
-	protected void renderSlots(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY)
+	protected void extractSlots(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY)
 	{
-		super.renderSlots(guiGraphics, mouseX, mouseY);
+		super.extractSlots(guiGraphics, mouseX, mouseY);
 		for (Slot slot : menu.slots)
 			if (slot instanceof SlotWarpBook pageSlot && pageSlot.isLocked())
 				guiGraphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xB08B8B8B);
 	}
 
 	@Override
-	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
-		super.render(guiGraphics, mouseX, mouseY, partialTick);
-
-		renderTooltip(guiGraphics, mouseX, mouseY);
-	}
-
-	@Override
-	protected void renderBg(@NotNull GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY)
-	{
+		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
 		int k = (width - imageWidth) / 2;
 		int l = (height - imageHeight) / 2;
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, menu.warpLectern ? warpLecternBackground : iconLocation, k, l, 0, 0, imageWidth, imageHeight, 256, 256);

@@ -23,7 +23,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -128,13 +127,13 @@ public class WarpPadBlock extends Block implements EntityBlock
 			return;
 		int cost = WarpDrive.experienceCost(activePlayer, target);
 		if (cost > WarpDrive.totalExperience(activePlayer))
-			activePlayer.displayClientMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost), false);
+			activePlayer.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_NOT_ENOUGH_EXPERIENCE, cost));
 		else if (Database.warpDrive.processWarp(activePlayer, target) && cost > 0)
 			activePlayer.giveExperiencePoints(-cost);
 	}
 
 	// The pearl shows the page color and the shine its highlight but an empty pad stays grey
-	public static int getColor(@Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex)
+	public static int getColor(@Nullable BlockGetter level, @Nullable BlockPos pos, int tintIndex)
 	{
 		WarpColors colors = level != null && pos != null && level.getBlockEntity(pos) instanceof WarpPadBlockEntity pad && pad.getPage().getItem() instanceof WarpItem item
 				? item.getWarpColor()

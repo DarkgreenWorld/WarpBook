@@ -99,7 +99,7 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 			@NotNull Consumer<Component> tooltipAdder,
 			@NotNull TooltipFlag tooltipFlag)
 	{
-		int amount = countNonEmptyAmount(WarpBookItem.getContent(stack).nonEmptyStream().collect(Collectors.toList()));
+		int amount = countNonEmptyAmount(WarpBookItem.getContent(stack).nonEmptyItemCopyStream().collect(Collectors.toList()));
 
 		tooltipAdder.accept(Component.translatable(Database.GUI_TEXT_WARP_BOOK_TOOLTIP, amount));
 	}
@@ -115,12 +115,12 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 	}
 
 	public static int getCopyCost(@NotNull ItemStack book, @NotNull Player player) {
-		return getContent(book).nonEmptyStream().filter(page -> WarpItem.canCopy(page, player)).mapToInt(ItemStack::getCount).sum();
+		return getContent(book).nonEmptyItemCopyStream().filter(page -> WarpItem.canCopy(page, player)).mapToInt(ItemStack::getCount).sum();
 	}
 
 	public static int getListPageCount(@NotNull ItemStack book)
 	{
-		long warps = getContent(book).nonEmptyStream().filter(stack -> stack.getItem() instanceof IDeclareWarp).count();
+		long warps = getContent(book).nonEmptyItemCopyStream().filter(stack -> stack.getItem() instanceof IDeclareWarp).count();
 		return Math.max(1, (int) ((warps + Database.WARPS_PER_PAGE - 1) / Database.WARPS_PER_PAGE));
 	}
 

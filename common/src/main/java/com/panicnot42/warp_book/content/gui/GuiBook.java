@@ -19,7 +19,7 @@ import com.panicnot42.warp_book.registration.Registration;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -111,7 +111,7 @@ public class GuiBook extends Screen
 		ySize = 180;
 		ItemStack heldItem = procureBook();
 
-		items = WarpBookItem.getContent(heldItem).stream().collect(Collectors.toList());
+		items = WarpBookItem.getContent(heldItem).allItemsCopyStream().collect(Collectors.toList());
 		pos = new ArrayList<>();
 		for (int i = 0; i < items.size(); i++)
 		{
@@ -129,7 +129,7 @@ public class GuiBook extends Screen
 
 		if (pos.isEmpty())
 		{
-			player.displayClientMessage(Component.translatable(noPagesMessage), false);
+			player.sendSystemMessage(Component.translatable(noPagesMessage));
 			this.onClose();
 			return;
 		}
@@ -224,25 +224,25 @@ public class GuiBook extends Screen
 	}
 
 	@Override
-	public void renderBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
-		super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, background, (width - xSize) / 2, bookTop, 20, 1, xSize, ySize, 256, 256);
 	}
 
 	@Override
-	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
-		super.render(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
 		if (prev != null)
 		{
-			prev.render(guiGraphics, mouseX, mouseY, partialTick);
-			next.render(guiGraphics, mouseX, mouseY, partialTick);
+			prev.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+			next.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 		}
 		Component pageNumber = Component.translatable(Database.GUI_TEXT_PAGE_INDICATOR, page + 1, pageCount + 1);
-		guiGraphics.drawString(font, pageNumber, (width - xSize) / 2 + 128 - font.width(pageNumber), bookTop + 15, 0xFF000000, false);
-		guiGraphics.drawCenteredString(font, Component.translatable(heading), width / 2, bookTop - 12, 0xFFFFFFFF);
+		guiGraphics.text(font, pageNumber, (width - xSize) / 2 + 128 - font.width(pageNumber), bookTop + 15, 0xFF000000, false);
+		guiGraphics.centeredText(font, Component.translatable(heading), width / 2, bookTop - 12, 0xFFFFFFFF);
 	}
 
 	static class NextPageButton extends Button
@@ -270,7 +270,7 @@ public class GuiBook extends Screen
 		 * Draws this button to the screen.
 		 */
 		@Override
-		protected void renderContents(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+		protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
 		{
 			if (this.visible)
 			{

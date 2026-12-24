@@ -19,12 +19,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -37,16 +36,16 @@ import org.jetbrains.annotations.Nullable;
 // Same transforms as vanilla LecternRenderer, used for warp lecterns and vanilla lecterns
 public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, WarpLecternRenderer.RenderState>
 {
-    private static final Material WARP_LECTERN_BOOK = new Material(TextureAtlas.LOCATION_BLOCKS, Database.rl("block/warp_lectern_book"));
-    private static final Material WARP_BOOK_ON_LECTERN = new Material(TextureAtlas.LOCATION_BLOCKS, Database.rl("block/warp_lectern_book"));
+    private static final SpriteId WARP_LECTERN_BOOK = new SpriteId(TextureAtlas.LOCATION_BLOCKS, Database.rl("block/warp_lectern_book"));
+    private static final SpriteId WARP_BOOK_ON_LECTERN = new SpriteId(TextureAtlas.LOCATION_BLOCKS, Database.rl("block/warp_lectern_book"));
 
-    private final MaterialSet materials;
+    private final SpriteGetter sprites;
     private final BookModel bookModel;
-    private final BookModel.State bookState = new BookModel.State(0.0F, 0.1F, 0.9F, 1.2F);
+    private final BookModel.State bookState = BookModel.State.forAnimation(0.0F, 0.1F, 0.9F, 1.2F);
 
     public WarpLecternRenderer(BlockEntityRendererProvider.Context context)
     {
-        materials = context.materials();
+        sprites = context.sprites();
         bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
@@ -88,11 +87,11 @@ public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, War
                 bookModel,
                 bookState,
                 poseStack,
-                state.book.renderType(RenderTypes::entitySolid),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
-                materials.get(state.book),
+                state.book,
+                sprites,
                 0,
                 state.breakProgress
         );
@@ -103,6 +102,6 @@ public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, War
     {
         public boolean hasBook;
         public float yRot;
-        public Material book = WARP_LECTERN_BOOK;
+        public SpriteId book = WARP_LECTERN_BOOK;
     }
 }
