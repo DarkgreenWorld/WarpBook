@@ -8,20 +8,27 @@
  */
 package com.panicnot42.warp_book.content.savedData;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.panicnot42.warp_book.Database;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
@@ -58,7 +65,28 @@ public class DeathSavedData extends SavedData
        ServerLevel level = server.getLevel(Level.OVERWORLD);
        if (level == null)
            return new DeathSavedData();
+       migrateLegacyFile(server, Database.SAVED_DATA_FILE_NAME);
        return level.getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    // Moves pre-26.1 saved data from <world>/data/ to the overworld namespaced path
+    static void migrateLegacyFile(@NotNull MinecraftServer server, @NotNull Identifier id)
+    {
+        Path root = server.getWorldPath(LevelResource.ROOT);
+        Path legacy = root.resolve("data").resolve(id.toDebugFileName() + ".dat");
+        Path target = id.withSuffix(".dat").resolveAgainst(DimensionType.getStorageFolder(Level.OVERWORLD, root).resolve("data"));
+        if (Files.notExists(target) && Files.exists(legacy))
+        {
+            try
+            {
+                Files.createDirectories(target.getParent());
+                Files.move(legacy, target);
+            }
+            catch (IOException e)
+            {
+                LogUtils.getLogger().warn("Could not migrate legacy saved data {} to {}", legacy, target, e);
+            }
+        }
     }
 
     public void removeDeath(@NotNull UUID uuid)
