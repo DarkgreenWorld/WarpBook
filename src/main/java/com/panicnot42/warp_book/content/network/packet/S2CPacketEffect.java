@@ -71,10 +71,10 @@ public record S2CPacketEffect(boolean enter, float x, float y, float z) {
 
         if (msg.enter) {
             for (int i = 0; i < 5 * particles; i++) {
-                level.addParticle(ParticleTypes.LARGE_SMOKE,
-                        msg.x,
+                level.addParticle(ParticleTypes.SMOKE,
+                        msg.x + 0.5D,
                         msg.y + rand.nextDouble() * 2,
-                        msg.z,
+                        msg.z + 0.5d,
                         (rand.nextDouble() / 10) - 0.05,
                         0,
                         (rand.nextDouble() / 10) - 0.05);
