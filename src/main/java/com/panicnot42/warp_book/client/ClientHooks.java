@@ -109,10 +109,10 @@ public final class ClientHooks
 		{
 			for (int i = 0; i < (5 * particles); ++i)
 			{
-				player.level().addParticle(ParticleTypes.LARGE_SMOKE,
-						x,
+				player.level().addParticle(ParticleTypes.SMOKE,
+						x + 0.5D,
 						y + (rand.nextDouble() * 2),
-						z,
+						z + 0.5D,
 						(rand.nextDouble() / 10) - 0.05D,
 						0D,
 						(rand.nextDouble() / 10) - 0.05D);
