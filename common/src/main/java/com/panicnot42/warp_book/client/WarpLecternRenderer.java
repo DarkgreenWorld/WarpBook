@@ -80,8 +80,8 @@ public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, War
 
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.0625F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
+        poseStack.rotateDegrees(Axis.YP, -state.yRot);
+        poseStack.rotateDegrees(Axis.ZP, 67.5F);
         poseStack.translate(0.0F, -0.125F, 0.0F);
         nodeCollector.submitModel(
                 bookModel,
@@ -92,9 +92,19 @@ public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, War
                 -1,
                 state.book,
                 sprites,
-                0,
-                state.breakProgress
+                0
         );
+        if (state.breakProgress != null)
+            nodeCollector.order(1).submitCrumblingOverlay(
+                    bookModel,
+                    bookState,
+                    poseStack,
+                    state.book.renderType(bookModel.renderType()),
+                    state.lightCoords,
+                    OverlayTexture.NO_OVERLAY,
+                    -1,
+                    state.breakProgress
+            );
         poseStack.popPose();
     }
 

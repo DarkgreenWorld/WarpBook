@@ -1,0 +1,20 @@
+{
+	"type": "warp_book:brewing",
+	"input": {
+		"item": "minecraft:potion",
+		"potion_contents": {
+			"potions": "warp_book:warping"
+		}
+	},
+	"output": {
+		"components": {
+			"minecraft:potion_contents": {
+				"potion": "warp_book:warping"
+			}
+		},
+		"id": "minecraft:splash_potion"
+	},
+	"reagent": {
+		"item": "minecraft:gunpowder"
+	}
+}

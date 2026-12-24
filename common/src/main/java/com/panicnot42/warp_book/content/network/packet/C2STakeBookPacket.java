@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -41,7 +42,7 @@ public record C2STakeBookPacket(BlockPos pos) implements IPacket
 		lectern.setBook(ItemStack.EMPTY);
 		LecternBlock.resetBookState(player, level, pos, level.getBlockState(pos), false);
 		if (!player.getInventory().add(book))
-			player.drop(book, false);
+			player.drop(book, false, Prediction.SERVER_ONLY);
 	}
 
 	@Override

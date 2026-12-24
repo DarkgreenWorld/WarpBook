@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -69,7 +70,7 @@ public class WarpingMobEffect extends MobEffect
 			if (entity.isPassenger())
 				entity.stopRiding();
 			Vec3 from = entity.position();
-			if (entity.randomTeleport(x, y, z, true))
+			if (entity.randomTeleport(x, y, z, true, BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO))
 			{
 				level.gameEvent(GameEvent.TELEPORT, from, GameEvent.Context.of(entity));
 				level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS);

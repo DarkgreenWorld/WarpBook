@@ -8,7 +8,6 @@
  */
 package com.panicnot42.warp_book.content.block;
 
-import com.mojang.serialization.MapCodec;
 import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,7 +39,6 @@ import java.util.Map;
 // Shapes, redstone and comparator copy the vanilla lectern, without being one for villagers or other mods
 public class WarpLecternBlock extends HorizontalDirectionalBlock implements EntityBlock
 {
-	public static final MapCodec<WarpLecternBlock> CODEC = simpleCodec(WarpLecternBlock::new);
 	private static final VoxelShape SHAPE_COLLISION = Shapes.or(Block.column(16.0, 0.0, 2.0), Block.column(8.0, 2.0, 14.0));
 	private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(
 			Shapes.or(
@@ -55,12 +53,6 @@ public class WarpLecternBlock extends HorizontalDirectionalBlock implements Enti
 	{
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(BlockStateProperties.POWERED, false));
-	}
-
-	@Override
-	protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec()
-	{
-		return CODEC;
 	}
 
 	@Override

@@ -17,7 +17,6 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.registry.FabricPotionBrewingBuilder;
 import net.minecraft.world.InteractionResult;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -42,7 +41,6 @@ public class WarpBook implements ModInitializer
 				EventHandler.onPlayerRespawn(newPlayer, alive));
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) ->
 				EventHandler.onUseBlock(player, level, hand, hitResult.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
-		FabricPotionBrewingBuilder.BUILD.register(Registration.PotionRegistry::addBrewingRecipes);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
 				WarpBookCommand.register(dispatcher));
 	}

@@ -19,7 +19,6 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -55,8 +54,6 @@ public class WarpBook
 				event.setCancellationResult(InteractionResult.SUCCESS);
 			}
 		});
-		NeoForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, event ->
-				Registration.PotionRegistry.addBrewingRecipes(event.getBuilder()));
 		NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event ->
 				WarpBookCommand.register(event.getDispatcher()));
 		NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event ->

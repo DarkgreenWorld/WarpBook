@@ -111,7 +111,7 @@ public class GuiBook extends Screen
 		ySize = 180;
 		ItemStack heldItem = procureBook();
 
-		items = WarpBookItem.getContent(heldItem).allItemsCopyStream().collect(Collectors.toList());
+		items = WarpBookItem.getContent(heldItem).itemCopies().collect(Collectors.toList());
 		pos = new ArrayList<>();
 		for (int i = 0; i < items.size(); i++)
 		{

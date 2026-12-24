@@ -24,7 +24,7 @@ import java.util.function.Function;
 public class Database
 {
 	public static final String MOD_ID = "warp_book";
-	public static final String VERSION = "26.2";
+	public static final String VERSION = "26.3";
 	public static final String NAME = "Warp Book";
 
 	public static WarpDrive warpDrive = new WarpDrive();
@@ -71,6 +71,7 @@ public class Database
 	//public static final String RECIPE_NAME_PAGE_CLONING = "page_cloning";
 	public static final String RECIPE_NAME_SHAPED = "shaped";
 	public static final String RECIPE_NAME_SHAPELESS = "shapeless";
+	public static final String RECIPE_NAME_BREWING = "brewing";
 
 	public static final String SOUND_NAME_DEPART = "depart";
 	public static final String SOUND_NAME_ARRIVE = "arrive";

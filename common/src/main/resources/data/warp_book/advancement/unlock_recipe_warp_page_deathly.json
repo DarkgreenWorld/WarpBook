@@ -4,7 +4,7 @@
 		"has_warp_page_recipe":{
 			"trigger": "minecraft:recipe_unlocked",
 			"conditions": {
-				"recipe":"warp_book:warp_page_unbound"
+				"recipes": "warp_book:warp_page_unbound"
 			}
 		},
 		"has_items":{

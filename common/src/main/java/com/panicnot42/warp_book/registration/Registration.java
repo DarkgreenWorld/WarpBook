@@ -12,6 +12,7 @@ import com.mojang.serialization.MapCodec;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.block.*;
 //import com.panicnot42.warp_book.content.crafting.WarpPageCloningRecipe;
+import com.panicnot42.warp_book.content.crafting.WarpBrewingRecipe;
 import com.panicnot42.warp_book.content.crafting.WarpShapedRecipe;
 import com.panicnot42.warp_book.content.crafting.WarpShapelessRecipe;
 import com.panicnot42.warp_book.content.effect.WarpingMobEffect;
@@ -49,10 +50,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionBrewing;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 //import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
@@ -241,6 +239,8 @@ public class Registration
                 () -> serializer(WarpShapedRecipe.CODEC, WarpShapedRecipe.STREAM_CODEC));
         public static final Supplier<RecipeSerializer<WarpShapelessRecipe>> SHAPELESS = register(BuiltInRegistries.RECIPE_SERIALIZER, Database.RECIPE_NAME_SHAPELESS,
                 () -> serializer(WarpShapelessRecipe.CODEC, WarpShapelessRecipe.STREAM_CODEC));
+        public static final Supplier<RecipeSerializer<WarpBrewingRecipe>> BREWING = register(BuiltInRegistries.RECIPE_SERIALIZER, Database.RECIPE_NAME_BREWING,
+                () -> serializer(WarpBrewingRecipe.CODEC, WarpBrewingRecipe.STREAM_CODEC));
         /*
         public static final Supplier<RecipeSerializer<WarpPageCloningRecipe>> PAGE_CLONING = register(BuiltInRegistries.RECIPE_SERIALIZER, Database.RECIPE_NAME_PAGE_CLONING,
                 () -> new SimpleCraftingRecipeSerializer<>(WarpPageCloningRecipe::new));
@@ -269,13 +269,6 @@ public class Registration
     {
         public static final Supplier<Potion> WARPING = register(BuiltInRegistries.POTION, Database.POTION_NAME_WARPING,
                 () -> new Potion(Database.MOD_ID + "." + Database.POTION_NAME_WARPING, new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffectRegistry.WARPING.get()), 1800)));
-
-        // Glowstone and redstone do nothing because no stronger or longer version is registered
-        public static void addBrewingRecipes(@NotNull PotionBrewing.Builder builder)
-        {
-            if (Database.WARPING_POTION_TEST)
-                builder.addMix(Potions.AWKWARD, Items.ENDER_PEARL, BuiltInRegistries.POTION.wrapAsHolder(WARPING.get()));
-        }
 
         static void init()
         {

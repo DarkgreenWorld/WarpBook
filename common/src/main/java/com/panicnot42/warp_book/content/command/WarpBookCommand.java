@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -139,7 +140,7 @@ public class WarpBookCommand
         ItemStack page = new ItemStack(Registration.ItemRegistry.WARP_PAGE_ITEM_HYPER.get());
         page.set(Registration.DataComponentRegistry.TARGET_WAYPOINT.get(), name);
         if (!player.addItem(page))
-            player.drop(page, false);
+            player.drop(page, false, Prediction.SERVER_ONLY);
         return Command.SINGLE_SUCCESS;
     }
 }

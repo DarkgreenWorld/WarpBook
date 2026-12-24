@@ -21,7 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -73,7 +73,7 @@ public final class ClientHooks
 		boolean warping = minecraft.player != null && minecraft.player.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(Registration.MobEffectRegistry.WARPING.get()));
 		// GameRenderer.loadEffect is private, an enderman handed to the public checkEntityPostEffect loads the same shader
 		if (warping != warpingVision)
-			minecraft.gameRenderer.checkEntityPostEffect(warping ? new EnderMan(EntityTypes.ENDERMAN, minecraft.level) : minecraft.getCameraEntity());
+			minecraft.gameRenderer.checkEntityPostEffect(warping ? new Enderman(EntityTypes.ENDERMAN, minecraft.level) : minecraft.getCameraEntity());
 		warpingVision = warping;
 	}
 

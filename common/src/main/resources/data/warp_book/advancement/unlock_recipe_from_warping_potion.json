@@ -7,7 +7,7 @@
 				"items": [
 					{
 						"items": ["minecraft:potion"],
-						"predicates": {"minecraft:potion_contents": "warp_book:warping"}
+						"predicates": {"minecraft:potion_contents": {"potions": "warp_book:warping"}}
 					}
 				]
 			}

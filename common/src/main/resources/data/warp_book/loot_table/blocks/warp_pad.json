@@ -10,11 +10,9 @@
 					"name": "warp_book:warp_pad"
 				}
 			],
-			"conditions": [
-				{
-					"condition": "minecraft:survives_explosion"
-				}
-			]
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			}
 		}
 	],
 	"random_sequence": "warp_book:blocks/warp_pad"
