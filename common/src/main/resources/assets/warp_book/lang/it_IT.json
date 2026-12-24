@@ -1,10 +1,10 @@
 {
-  "warp_book.item.warp_book": "Libro del Teletrasporto",
-  "warp_book.item.warp_page_unbound": "Pagina Bianca del Teletrasporto",
-  "warp_book.item.warp_page_location": "Pagina Rilegata del Teletrasporto",
-  "warp_book.item.warp_page_player": "Pagina del Giocatore",
-  "warp_book.item.warp_page_hyper": "Super Pagina del Teletrasporto",
-  "warp_book.item.warp_page_deathly": "Pagina Mortale del Teletrasporto",
+  "item.warp_book.warp_book": "Libro del Teletrasporto",
+  "item.warp_book.warp_page_unbound": "Pagina Bianca del Teletrasporto",
+  "item.warp_book.warp_page_location": "Pagina Rilegata del Teletrasporto",
+  "item.warp_book.warp_page_player": "Pagina del Giocatore",
+  "item.warp_book.warp_page_hyper": "Super Pagina del Teletrasporto",
+  "item.warp_book.warp_page_deathly": "Pagina Mortale del Teletrasporto",
 
   "warp_book.creative_tab.title": "Libro del Teletrasporto",
 

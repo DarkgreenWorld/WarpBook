@@ -1,13 +1,11 @@
 {
-  "warp_book.item.warp_book": "Warp Book",
-  "warp_book.item.warp_page_unbound": "Unbound Warp Page",
-  "warp_book.item.warp_page_location": "Bound Warp Page",
-  "warp_book.item.warp_page_player": "Player Warp Page",
-  "warp_book.item.warp_page_hyper": "Hyper Warp Page",
-  "warp_book.item.warp_page_deathly": "Deathly Warp Page",
+  "item.warp_book.warp_book": "Warp Book",
+  "item.warp_book.warp_page_unbound": "Unbound Warp Page",
+  "item.warp_book.warp_page_location": "Bound Warp Page",
+  "item.warp_book.warp_page_player": "Player Warp Page",
+  "item.warp_book.warp_page_hyper": "Hyper Warp Page",
+  "item.warp_book.warp_page_deathly": "Deathly Warp Page",
   "item.warp_book.warp_quill": "Warp Quill",
-
-  "warp_book.creative_tab.title": "Warp Book",
 
   "block.warp_book.warp_lectern": "Warp Lectern",
   "block.warp_book.warp_scribing_table": "Warp Scribing Table",
@@ -17,6 +15,8 @@
   "item.minecraft.splash_potion.effect.warp_book.warping": "Splash Potion of Warping",
   "item.minecraft.lingering_potion.effect.warp_book.warping": "Lingering Potion of Warping",
   "item.minecraft.tipped_arrow.effect.warp_book.warping": "Arrow of Warping",
+
+  "warp_book.creative_tab.title": "Warp Book",
 
   "warp_book.gui.text.do_warp": "Warp to Waypoint",
   "warp_book.gui.text.warp_lectern.do_warp": "Warp to Waypoint",

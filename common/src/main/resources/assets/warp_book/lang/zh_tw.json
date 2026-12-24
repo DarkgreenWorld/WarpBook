@@ -1,13 +1,11 @@
 {
-  "warp_book.item.warp_book": "傳送之書",
-  "warp_book.item.warp_page_unbound": "未綁定的傳送書頁",
-  "warp_book.item.warp_page_location": "綁定地點的傳送書頁",
-  "warp_book.item.warp_page_player": "綁定玩家的傳送書頁",
-  "warp_book.item.warp_page_hyper": "超級傳送書頁",
-  "warp_book.item.warp_page_deathly": "死亡傳送書頁",
+  "item.warp_book.warp_book": "傳送之書",
+  "item.warp_book.warp_page_unbound": "未綁定的傳送書頁",
+  "item.warp_book.warp_page_location": "綁定地點的傳送書頁",
+  "item.warp_book.warp_page_player": "綁定玩家的傳送書頁",
+  "item.warp_book.warp_page_hyper": "超級傳送書頁",
+  "item.warp_book.warp_page_deathly": "死亡傳送書頁",
   "item.warp_book.warp_quill": "扭曲之筆",
-
-  "warp_book.creative_tab.title": "傳送之書",
 
   "block.warp_book.warp_lectern": "傳送講台",
   "block.warp_book.warp_scribing_table": "扭曲謄寫台",
@@ -17,6 +15,8 @@
   "item.minecraft.splash_potion.effect.warp_book.warping": "飛濺型扭曲藥水",
   "item.minecraft.lingering_potion.effect.warp_book.warping": "滯留型扭曲藥水",
   "item.minecraft.tipped_arrow.effect.warp_book.warping": "扭曲之箭",
+
+  "warp_book.creative_tab.title": "傳送之書",
 
   "warp_book.gui.text.do_warp": "傳送至航路點",
   "warp_book.gui.text.warp_lectern.do_warp": "傳送至航路點",
