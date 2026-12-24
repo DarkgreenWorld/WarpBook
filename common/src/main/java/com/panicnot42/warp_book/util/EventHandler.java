@@ -27,7 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -126,7 +126,7 @@ public class EventHandler
                 	WarpUtils.bindItemStackToLocation(page, "Death...", death);
                 	if (!player.addItem(page))
                 	{
-                		EntityType.ITEM.spawn((ServerLevel) player.level(), itemEntity -> itemEntity.setItem(page), player.getOnPos(), EntitySpawnReason.EVENT, false, false);
+                		EntityTypes.ITEM.spawn((ServerLevel) player.level(), itemEntity -> itemEntity.setItem(page), player.getOnPos(), EntitySpawnReason.EVENT, false, false);
                 	}
                 	data.removeDeath(player.getGameProfile().id());
                 }

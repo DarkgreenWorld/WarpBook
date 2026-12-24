@@ -23,7 +23,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
 import com.panicnot42.warp_book.client.WarpLecternRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 
 public class ClientHandler implements ClientModInitializer
 {
@@ -34,7 +34,7 @@ public class ClientHandler implements ClientModInitializer
 		MenuScreens.register(Registration.MenuTypeRegistry.WARP_SCRIBING_TABLE.get(), GuiWarpScribingTable :: new);
 
 		BlockEntityRenderers.register(Registration.BlockEntityRegistry.WARP_LECTERN.get(), WarpLecternRenderer :: new);
-		BlockEntityRenderers.register(BlockEntityType.LECTERN, WarpLecternRenderer :: new);
+		BlockEntityRenderers.register(BlockEntityTypes.LECTERN, WarpLecternRenderer :: new);
 
 		BlockColorRegistry.register(ClientHooks.warpPadTintSources(), Registration.BlockRegistry.WARP_PAD.get());
 

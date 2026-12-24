@@ -23,7 +23,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 import com.panicnot42.warp_book.client.WarpLecternRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 
 @EventBusSubscriber(modid = Database.MOD_ID, value = Dist.CLIENT)
 public class ClientHandler
@@ -45,7 +45,7 @@ public class ClientHandler
 	public static void registerRenderers(@NotNull final EntityRenderersEvent.RegisterRenderers event)
 	{
 		event.registerBlockEntityRenderer(Registration.BlockEntityRegistry.WARP_LECTERN.get(), WarpLecternRenderer :: new);
-		event.registerBlockEntityRenderer(BlockEntityType.LECTERN, WarpLecternRenderer :: new);
+		event.registerBlockEntityRenderer(BlockEntityTypes.LECTERN, WarpLecternRenderer :: new);
 	}
 
 	@SubscribeEvent

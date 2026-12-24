@@ -20,7 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,17 +53,17 @@ public final class ClientHooks
 
 	public static void openWarpBookGui(Player player, InteractionHand usedHand)
 	{
-		Minecraft.getInstance().setScreen(new GuiBook(player, usedHand));
+		Minecraft.getInstance().gui.setScreen(new GuiBook(player, usedHand));
 	}
 
 	public static void openLecternGui(Player player, ItemStack book, BlockPos lecternPos, int page)
 	{
-		Minecraft.getInstance().setScreen(new GuiBook(player, book, lecternPos, page));
+		Minecraft.getInstance().gui.setScreen(new GuiBook(player, book, lecternPos, page));
 	}
 
 	public static void openLocationNameGui(Player player, InteractionHand usedHand)
 	{
-		Minecraft.getInstance().setScreen(new GuiWaypointName(player, usedHand));
+		Minecraft.getInstance().gui.setScreen(new GuiWaypointName(player, usedHand));
 	}
 
 	// Called every client tick by each loader, shows the inverted view vanilla uses when spectating an enderman
@@ -73,7 +73,7 @@ public final class ClientHooks
 		boolean warping = minecraft.player != null && minecraft.player.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(Registration.MobEffectRegistry.WARPING.get()));
 		// GameRenderer.loadEffect is private, an enderman handed to the public checkEntityPostEffect loads the same shader
 		if (warping != warpingVision)
-			minecraft.gameRenderer.checkEntityPostEffect(warping ? new EnderMan(EntityType.ENDERMAN, minecraft.level) : minecraft.getCameraEntity());
+			minecraft.gameRenderer.checkEntityPostEffect(warping ? new EnderMan(EntityTypes.ENDERMAN, minecraft.level) : minecraft.getCameraEntity());
 		warpingVision = warping;
 	}
 

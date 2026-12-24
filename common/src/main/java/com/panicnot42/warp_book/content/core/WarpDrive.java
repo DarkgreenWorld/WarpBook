@@ -50,8 +50,8 @@ public class WarpDrive
 			if (serverLevel != null) {
 				// The departure effect is sent before the teleport so the warping player still sees it
 				NetworkEngine.sendToPlayerNear((ServerLevel) level, null, oldPoint, 64, oldDim);
-				warped = teleportToPos(player, serverLevel, globalPos.pos().getCenter(), null);
-				NetworkEngine.sendToPlayerNear(serverLevel, null, globalPos.pos().getCenter(), 64, newDim);
+				warped = teleportToPos(player, serverLevel, Vec3.atCenterOf(globalPos.pos()), null);
+				NetworkEngine.sendToPlayerNear(serverLevel, null, Vec3.atCenterOf(globalPos.pos()), 64, newDim);
 			} else {
 				player.sendSystemMessage(Component.translatable(Database.MESSAGE_ERROR_INVALID_POSITION));
 				return false;
@@ -62,7 +62,7 @@ public class WarpDrive
 		if (!sameDim) {
 			distance = Double.POSITIVE_INFINITY;
 		} else {
-			distance = oldPoint.distanceTo(globalPos.pos().getCenter());
+			distance = oldPoint.distanceTo(Vec3.atCenterOf(globalPos.pos()));
 		}
 
 		player.causeFoodExhaustion((float)calculateExhaustion(player.level().getDifficulty(), distance));
