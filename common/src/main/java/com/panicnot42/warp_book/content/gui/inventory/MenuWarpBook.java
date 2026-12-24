@@ -146,6 +146,6 @@ public class MenuWarpBook extends AbstractContainerMenu
 	@Override
 	public boolean stillValid(@NotNull Player player)
 	{
-		return lecternPos == null || player.canInteractWithBlock(lecternPos, 4.0) && WarpLecternBlockEntity.findBook(player.level(), lecternPos) == inventory.heldStack;
+		return lecternPos == null || player.isWithinBlockInteractionRange(lecternPos, 4.0) && WarpLecternBlockEntity.findBook(player.level(), lecternPos) == inventory.heldStack;
 	}
 }

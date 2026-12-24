@@ -108,7 +108,7 @@ public final class ClientHooks
 	{
 		Level level = player.level();
 		RandomSource rand = level.random;
-		int particles = (2 - Minecraft.getInstance().options.particles().get().getId()) * 50;
+		int particles = (2 - Minecraft.getInstance().options.particles().get().ordinal()) * 50;
 		if (enter)
 		{
 			for (int i = 0; i < (5 * particles); ++i)

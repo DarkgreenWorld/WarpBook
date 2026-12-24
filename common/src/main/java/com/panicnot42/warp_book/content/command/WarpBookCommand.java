@@ -42,7 +42,7 @@ public class WarpBookCommand
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher)
     {
         dispatcher.register(Commands.literal("warpbook").
-                requires(source -> source.hasPermission(Database.OPERATOR_PERMISSION_LEVEL)).
+                requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).
                 then(Commands.literal("waypoint").
                         then(Commands.literal("add").
                                 then(Commands.argument("name", StringArgumentType.string()).
@@ -115,7 +115,7 @@ public class WarpBookCommand
                             pos.pos().getX(),
                             pos.pos().getY(),
                             pos.pos().getZ(),
-                            pos.dimension().location().toString(),
+                            pos.dimension().identifier().toString(),
                             entry.getValue().description()), false);
                 });
         source.sendSuccess(() -> header, false);

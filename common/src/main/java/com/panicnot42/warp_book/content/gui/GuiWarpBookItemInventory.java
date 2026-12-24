@@ -15,16 +15,16 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
 
 public class GuiWarpBookItemInventory extends AbstractContainerScreen<MenuWarpBook>
 {
-	private static final ResourceLocation iconLocation = Database.rl("textures/gui/warpinv.png");
-	private static final ResourceLocation deathBox = Database.rl("textures/gui/deathbox.png");
-	private static final ResourceLocation warpLecternBackground = Database.rl("textures/gui/warp_lectern_inv.png");
+	private static final Identifier iconLocation = Database.rl("textures/gui/warpinv.png");
+	private static final Identifier deathBox = Database.rl("textures/gui/deathbox.png");
+	private static final Identifier warpLecternBackground = Database.rl("textures/gui/warp_lectern_inv.png");
 	
 	private final ContainerWarpBook inventory;
 	
@@ -44,9 +44,9 @@ public class GuiWarpBookItemInventory extends AbstractContainerScreen<MenuWarpBo
 	}
 
 	@Override
-	protected void renderSlots(@NotNull GuiGraphics guiGraphics)
+	protected void renderSlots(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY)
 	{
-		super.renderSlots(guiGraphics);
+		super.renderSlots(guiGraphics, mouseX, mouseY);
 		for (Slot slot : menu.slots)
 			if (slot instanceof SlotWarpBook pageSlot && pageSlot.isLocked())
 				guiGraphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xB08B8B8B);

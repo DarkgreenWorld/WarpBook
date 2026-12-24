@@ -55,7 +55,7 @@ public record C2SWarpPacket(UUID uuid, int index, boolean isMainHand, Optional<B
 		if (targetPlayer == null) return;
 
 		InteractionHand usedHand = isMainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-		ItemStack stack = lectern.map(pos -> targetPlayer.canInteractWithBlock(pos, 4.0) ? WarpLecternBlockEntity.findBook(targetPlayer.level(), pos) : ItemStack.EMPTY).
+		ItemStack stack = lectern.map(pos -> targetPlayer.isWithinBlockInteractionRange(pos, 4.0) ? WarpLecternBlockEntity.findBook(targetPlayer.level(), pos) : ItemStack.EMPTY).
 				orElseGet(() -> targetPlayer.getItemInHand(usedHand));
 
 		if (stack.getItem() instanceof WarpBookItem)

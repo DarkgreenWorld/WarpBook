@@ -28,7 +28,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -49,8 +49,8 @@ public class GuiBook extends Screen
 {
 	private final Player player;
 	private List<ItemStack> items;
-	private static final ResourceLocation INV_BG = Database.rl("textures/gui/book.png");
-	private static final ResourceLocation WARP_LECTERN_BG = Database.rl("textures/gui/warp_lectern_book.png");
+	private static final Identifier INV_BG = Database.rl("textures/gui/book.png");
+	private static final Identifier WARP_LECTERN_BG = Database.rl("textures/gui/warp_lectern_book.png");
 	private int xSize, ySize, page, pageCount;
 	private NextPageButton next, prev;
 	private ArrayList<WarpButton> warps;
@@ -66,7 +66,7 @@ public class GuiBook extends Screen
 
 	private final Supplier<ItemStack> bookBearer;
 	private final @Nullable BlockPos lecternPos;
-	private final ResourceLocation background;
+	private final Identifier background;
 	private final String heading;
 	private final String noPagesMessage;
 	// The page the warp lectern was last told about
@@ -248,10 +248,10 @@ public class GuiBook extends Screen
 	static class NextPageButton extends Button
 	{
 		private final boolean isForward;
-		private final ResourceLocation texture;
+		private final Identifier texture;
 		private final boolean playTurnSound;
 
-		public NextPageButton(int x, int y, boolean isForwardIn, ResourceLocation texture, boolean playTurnSound, Button.OnPress onPress)
+		public NextPageButton(int x, int y, boolean isForwardIn, Identifier texture, boolean playTurnSound, Button.OnPress onPress)
 		{
 			super(x, y, 23, 13, Component.empty(), onPress, Button.DEFAULT_NARRATION);
 			this.isForward = isForwardIn;
@@ -270,7 +270,7 @@ public class GuiBook extends Screen
 		 * Draws this button to the screen.
 		 */
 		@Override
-		protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+		protected void renderContents(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
 		{
 			if (this.visible)
 			{

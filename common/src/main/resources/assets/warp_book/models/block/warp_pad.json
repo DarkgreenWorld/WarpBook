@@ -1,6 +1,6 @@
 {
 	"parent": "minecraft:block/block",
-	"render_type": "minecraft:cutout_mipped",
+	"render_type": "minecraft:cutout",
 	"textures": {
 		"particle": "warp_book:block/warp_pad_top",
 		"top": "warp_book:block/warp_pad_top",

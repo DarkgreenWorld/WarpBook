@@ -7,7 +7,7 @@
  */
 package com.panicnot42.warp_book.content.gui;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,7 +34,7 @@ public class WarpButton extends Button
      * Draws this button to the screen.
      */
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+    protected void renderContents(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
     {
         if (this.visible)
         {

@@ -34,7 +34,7 @@ public record C2STakeBookPacket(BlockPos pos) implements IPacket
 	public void handle(@NotNull Player player)
 	{
 		Level level = player.level();
-		if (!player.mayBuild() || !player.canInteractWithBlock(pos, 4.0) || !(level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) || !(lectern.getBook().getItem() instanceof WarpBookItem))
+		if (!player.mayBuild() || !player.isWithinBlockInteractionRange(pos, 4.0) || !(level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) || !(lectern.getBook().getItem() instanceof WarpBookItem))
 			return;
 
 		ItemStack book = lectern.getBook();

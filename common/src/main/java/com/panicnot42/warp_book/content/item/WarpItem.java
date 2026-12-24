@@ -14,6 +14,7 @@ import com.panicnot42.warp_book.registration.Registration;
 import com.panicnot42.warp_book.warps.Warp;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -81,7 +82,7 @@ public class WarpItem extends Item implements IDeclareWarp, IColorable, Registra
 	{
 		return isCloneable(stack) && (!Database.onlyOpsCopyHyperPages
 				|| !stack.is(Registration.ItemRegistry.WARP_PAGE_ITEM_HYPER.get())
-				|| player.hasPermissions(Database.OPERATOR_PERMISSION_LEVEL));
+				|| player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
 	}
 
 	@Override

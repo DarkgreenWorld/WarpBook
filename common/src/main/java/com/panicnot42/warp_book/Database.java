@@ -9,7 +9,7 @@ package com.panicnot42.warp_book;
 
 import com.mojang.logging.LogUtils;
 import com.panicnot42.warp_book.content.core.WarpDrive;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,7 +24,7 @@ import java.util.function.Function;
 public class Database
 {
 	public static final String MOD_ID = "warp_book";
-	public static final String VERSION = "1.21.10";
+	public static final String VERSION = "1.21.11";
 	public static final String NAME = "Warp Book";
 
 	public static WarpDrive warpDrive = new WarpDrive();
@@ -130,9 +130,9 @@ public class Database
 	public static final String TAG_PAGE = "page";
 
 	@Contract("_ -> new")
-	public static @NotNull ResourceLocation rl(@NotNull String str)
+	public static @NotNull Identifier rl(@NotNull String str)
 	{
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, str);
+		return Identifier.fromNamespaceAndPath(MOD_ID, str);
 	}
 
 	public static void loadConfig(@NotNull Path configDir)

@@ -59,7 +59,7 @@ public class WarpLocus extends Warp
 		if(hasValidData(stack))
 		{
 			GlobalPos pos = stack.get(Registration.DataComponentRegistry.TARGET_POSITION.get());
-			String dimensionName = pos.dimension().location().toShortLanguageKey();
+			String dimensionName = pos.dimension().identifier().toShortLanguageKey();
 			tooltip.accept(Component.translatable(Database.GUI_TEXT_WARP_BOOK_BIND_TOOLTIP,
 					pos.pos().getX(),
 					pos.pos().getY(),

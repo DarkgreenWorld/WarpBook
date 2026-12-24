@@ -35,7 +35,7 @@ public record C2STurnLecternPagePacket(BlockPos pos, int page) implements IPacke
     @Override
     public void handle(@NotNull Player player)
     {
-        if (!player.canInteractWithBlock(pos, 4.0))
+        if (!player.isWithinBlockInteractionRange(pos, 4.0))
             return;
         BlockEntity blockEntity = player.level().getBlockEntity(pos);
         if (blockEntity instanceof WarpLecternBlockEntity warpLectern)

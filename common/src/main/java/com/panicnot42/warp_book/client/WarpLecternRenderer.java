@@ -11,15 +11,15 @@ package com.panicnot42.warp_book.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.panicnot42.warp_book.Database;
-import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -68,7 +68,7 @@ public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, War
         {
             state.hasBook = blockState.getValue(LecternBlock.HAS_BOOK);
             boolean warpBook = ClientHooks.isWarpBookOnLectern(blockEntity.getBlockPos(), state.hasBook);
-            state.book = warpBook ? WARP_BOOK_ON_LECTERN : EnchantTableRenderer.BOOK_LOCATION;
+            state.book = warpBook ? WARP_BOOK_ON_LECTERN : EnchantTableRenderer.BOOK_TEXTURE;
         }
         state.yRot = blockState.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise().toYRot();
     }
@@ -88,7 +88,7 @@ public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, War
                 bookModel,
                 bookState,
                 poseStack,
-                state.book.renderType(RenderType::entitySolid),
+                state.book.renderType(RenderTypes::entitySolid),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,

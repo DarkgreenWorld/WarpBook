@@ -14,7 +14,7 @@ import com.panicnot42.warp_book.registration.Registration.BlockEntityRegistry;
 import com.panicnot42.warp_book.registration.Registration.DataComponentRegistry;
 import com.panicnot42.warp_book.registration.Registration.ItemRegistry;
 import com.panicnot42.warp_book.content.core.IDeclareWarp;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;

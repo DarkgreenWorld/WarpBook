@@ -41,7 +41,7 @@ public class ClientHandler implements ClientModInitializer
 
 		ColorProviderRegistry.BLOCK.register((state, level, pos, tintIndex) -> WarpPadBlock.getColor(level, pos, tintIndex), Registration.BlockRegistry.WARP_PAD.get());
 		// Fabric ignores the render_type field of the block model
-		BlockRenderLayerMap.putBlock(Registration.BlockRegistry.WARP_PAD.get(), ChunkSectionLayer.CUTOUT_MIPPED);
+		BlockRenderLayerMap.putBlock(Registration.BlockRegistry.WARP_PAD.get(), ChunkSectionLayer.CUTOUT);
 
 		// Fabric calls this on the client thread
 		ClientPlayNetworking.registerGlobalReceiver(S2CPacketEffect.TYPE, (packet, context) -> packet.handle(context.player()));

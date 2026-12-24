@@ -33,7 +33,7 @@ public record C2SLecternBookPacket(BlockPos pos) implements IPacket
     public void handle(@NotNull Player player)
     {
         // Only lecterns close enough to be drawn, and never one that would load a chunk
-        if (!(player instanceof ServerPlayer serverPlayer) || !player.level().isLoaded(pos) || !player.canInteractWithBlock(pos, 64.0))
+        if (!(player instanceof ServerPlayer serverPlayer) || !player.level().isLoaded(pos) || !player.isWithinBlockInteractionRange(pos, 64.0))
             return;
         boolean warpBook = player.level().getBlockEntity(pos) instanceof LecternBlockEntity lectern && lectern.getBook().getItem() instanceof WarpBookItem;
         NetworkEngine.sendToPlayer(serverPlayer, new S2CLecternBookPacket(pos, warpBook));
