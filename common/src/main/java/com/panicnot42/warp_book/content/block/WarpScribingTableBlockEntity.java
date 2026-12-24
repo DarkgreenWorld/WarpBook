@@ -7,7 +7,7 @@
  */
 package com.panicnot42.warp_book.content.block;
 
-import com.panicnot42.warp_book.registration.Registration;
+import com.panicnot42.warp_book.registration.Registration.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
@@ -25,7 +25,7 @@ public class WarpScribingTableBlockEntity extends BlockEntity
 
 	public WarpScribingTableBlockEntity(BlockPos pos, BlockState state)
 	{
-		super(Registration.BlockEntityRegistry.WARP_SCRIBING_TABLE.get(), pos, state);
+		super(BlockEntityRegistry.WARP_SCRIBING_TABLE.get(), pos, state);
 		items.addListener(container -> setChanged());
 	}
 

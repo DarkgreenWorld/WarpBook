@@ -42,7 +42,7 @@ public class WarpPlayer extends Warp
 		{
 			UUID playerID = stack.get(Registration.DataComponentRegistry.TARGET_UUID.get());
 
-			Player targetPlayer = player.getServer().getPlayerList().getPlayer(playerID);
+			Player targetPlayer = player.level().getServer().getPlayerList().getPlayer(playerID);
 
 			if (targetPlayer != null)
 			{

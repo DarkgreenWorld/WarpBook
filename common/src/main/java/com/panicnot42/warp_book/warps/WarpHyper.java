@@ -35,7 +35,7 @@ public class WarpHyper extends Warp
 		if (hasValidData(stack))
 		{
 			String name = stack.get(Registration.DataComponentRegistry.TARGET_WAYPOINT.get());
-			WaypointSavedData.Waypoint waypoint = WaypointSavedData.getInstance(player.getServer()).WAYPOINTS.get(name);
+			WaypointSavedData.Waypoint waypoint = WaypointSavedData.getInstance(player.level().getServer()).WAYPOINTS.get(name);
 			if (waypoint != null)
 				return waypoint.pos();
 			player.displayClientMessage(Component.translatable(Database.HELP_WAYPOINT_DOES_NOT_EXIST, name), false);

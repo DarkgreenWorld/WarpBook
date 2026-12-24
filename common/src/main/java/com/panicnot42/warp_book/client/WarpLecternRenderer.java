@@ -13,13 +13,18 @@ import com.mojang.math.Axis;
 import com.panicnot42.warp_book.Database;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -27,42 +32,77 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 // Same transforms as vanilla LecternRenderer, used for warp lecterns and vanilla lecterns
-public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity>
+public class WarpLecternRenderer implements BlockEntityRenderer<BlockEntity, WarpLecternRenderer.RenderState>
 {
     private static final Material WARP_LECTERN_BOOK = new Material(TextureAtlas.LOCATION_BLOCKS, Database.rl("block/warp_lectern_book"));
     private static final Material WARP_BOOK_ON_LECTERN = new Material(TextureAtlas.LOCATION_BLOCKS, Database.rl("block/warp_lectern_book"));
 
+    private final MaterialSet materials;
     private final BookModel bookModel;
+    private final BookModel.State bookState = new BookModel.State(0.0F, 0.1F, 0.9F, 1.2F);
 
     public WarpLecternRenderer(BlockEntityRendererProvider.Context context)
     {
+        materials = context.materials();
         bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
     @Override
-    public void render(@NotNull BlockEntity blockEntity, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource bufferSource, int packedLight, int packedOverlay, @NotNull Vec3 cameraPos)
+    public @NotNull RenderState createRenderState()
     {
-        BlockState state = blockEntity.getBlockState();
-        Material book = WARP_LECTERN_BOOK;
+        return new RenderState();
+    }
+
+    @Override
+    public void extractRenderState(@NotNull BlockEntity blockEntity, @NotNull RenderState state, float partialTick, @NotNull Vec3 cameraPos, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress)
+    {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPos, breakProgress);
+        BlockState blockState = blockEntity.getBlockState();
+        state.hasBook = true;
+        state.book = WARP_LECTERN_BOOK;
         // A vanilla lectern draws nothing without a book and the vanilla book unless it holds a warp book
         if (blockEntity instanceof LecternBlockEntity)
         {
-            boolean hasBook = state.getValue(LecternBlock.HAS_BOOK);
-            boolean warpBook = ClientHooks.isWarpBookOnLectern(blockEntity.getBlockPos(), hasBook);
-            if (!hasBook)
-                return;
-            book = warpBook ? WARP_BOOK_ON_LECTERN : EnchantTableRenderer.BOOK_LOCATION;
+            state.hasBook = blockState.getValue(LecternBlock.HAS_BOOK);
+            boolean warpBook = ClientHooks.isWarpBookOnLectern(blockEntity.getBlockPos(), state.hasBook);
+            state.book = warpBook ? WARP_BOOK_ON_LECTERN : EnchantTableRenderer.BOOK_LOCATION;
         }
+        state.yRot = blockState.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise().toYRot();
+    }
+
+    @Override
+    public void submit(@NotNull RenderState state, @NotNull PoseStack poseStack, @NotNull SubmitNodeCollector nodeCollector, @NotNull CameraRenderState cameraRenderState)
+    {
+        if (!state.hasBook)
+            return;
 
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.0625F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-state.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise().toYRot()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
         poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
         poseStack.translate(0.0F, -0.125F, 0.0F);
-        bookModel.setupAnim(0.0F, 0.1F, 0.9F, 1.2F);
-        bookModel.renderToBuffer(poseStack, book.buffer(bufferSource, RenderType::entitySolid), packedLight, packedOverlay);
+        nodeCollector.submitModel(
+                bookModel,
+                bookState,
+                poseStack,
+                state.book.renderType(RenderType::entitySolid),
+                state.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                -1,
+                materials.get(state.book),
+                0,
+                state.breakProgress
+        );
         poseStack.popPose();
+    }
+
+    public static class RenderState extends BlockEntityRenderState
+    {
+        public boolean hasBook;
+        public float yRot;
+        public Material book = WARP_LECTERN_BOOK;
     }
 }

@@ -8,7 +8,7 @@
 package com.panicnot42.warp_book.content.block;
 
 import com.panicnot42.warp_book.Database;
-import com.panicnot42.warp_book.registration.Registration;
+import com.panicnot42.warp_book.registration.Registration.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -34,7 +34,7 @@ public class WarpPadBlockEntity extends BlockEntity
 
 	public WarpPadBlockEntity(BlockPos pos, BlockState state)
 	{
-		super(Registration.BlockEntityRegistry.WARP_PAD.get(), pos, state);
+		super(BlockEntityRegistry.WARP_PAD.get(), pos, state);
 	}
 
 	public @NotNull ItemStack getPage()

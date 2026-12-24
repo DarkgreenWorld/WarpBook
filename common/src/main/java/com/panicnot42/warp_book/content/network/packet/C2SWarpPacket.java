@@ -51,7 +51,7 @@ public record C2SWarpPacket(UUID uuid, int index, boolean isMainHand, Optional<B
 	@Override
 	public void handle(@NotNull Player player)
 	{
-		Player targetPlayer = player.getServer().getPlayerList().getPlayer(uuid);
+		Player targetPlayer = player.level().getServer().getPlayerList().getPlayer(uuid);
 		if (targetPlayer == null) return;
 
 		InteractionHand usedHand = isMainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;

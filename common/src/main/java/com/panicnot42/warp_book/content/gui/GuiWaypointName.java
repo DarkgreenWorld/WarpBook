@@ -42,7 +42,7 @@ public class GuiWaypointName extends Screen
 						{
 							if (doneButton.isActive())
 							{
-								C2SCoordsNamePacket packet = new C2SCoordsNamePacket(waypointName.getValue(), player.getGameProfile().getId(), hand.ordinal());
+								C2SCoordsNamePacket packet = new C2SCoordsNamePacket(waypointName.getValue(), player.getGameProfile().id(), hand.ordinal());
 								NetworkEngine.sendToServer(packet);
 								GuiWaypointName.this.onClose();
 							}

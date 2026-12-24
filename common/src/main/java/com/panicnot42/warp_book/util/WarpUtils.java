@@ -34,7 +34,7 @@ public class WarpUtils
 	public static @NotNull ItemStack bindItemStackToPlayer(@NotNull ItemStack stack, @NotNull Player toPlayer)
 	{
 		stack.set(Registration.DataComponentRegistry.TARGET_UUID.get(), toPlayer.getUUID());
-		stack.set(Registration.DataComponentRegistry.NAME_IN_BOOK.get(), toPlayer.getGameProfile().getName());
+		stack.set(Registration.DataComponentRegistry.NAME_IN_BOOK.get(), toPlayer.getGameProfile().name());
 		return stack;
 	}
 }

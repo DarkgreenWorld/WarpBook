@@ -22,6 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
@@ -295,16 +296,16 @@ public class GuiBook extends Screen
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers)
+	public boolean keyPressed(@NotNull KeyEvent event)
 	{
 		KeyMapping inventoryKey = Minecraft.getInstance().options.keyInventory;
-		if (inventoryKey.matches(keyCode, scanCode))
+		if (inventoryKey.matches(event))
 		{
 			this.onClose();
 			return true;
 		}
 
-		switch (keyCode)
+		switch (event.key())
 		{
 			case InputConstants.KEY_LEFT, InputConstants.KEY_PAGEUP ->
 			{
@@ -320,6 +321,6 @@ public class GuiBook extends Screen
 			}
 		}
 
-		return super.keyPressed(keyCode, scanCode, modifiers);
+		return super.keyPressed(event);
 	}
 }

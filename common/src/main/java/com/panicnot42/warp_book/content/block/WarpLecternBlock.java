@@ -146,7 +146,7 @@ public class WarpLecternBlock extends HorizontalDirectionalBlock implements Enti
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos)
+	protected int getAnalogOutputSignal(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Direction direction)
 	{
 		return level.getBlockEntity(pos) instanceof WarpLecternBlockEntity lectern ? lectern.getRedstoneSignal() : 0;
 	}

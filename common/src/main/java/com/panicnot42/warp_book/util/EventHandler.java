@@ -52,7 +52,7 @@ public class EventHandler
             return;
 
         Level level = player.level();
-        if(!level.isClientSide)
+        if(!level.isClientSide())
         {
             if (!player.getInventory().contains(stack ->
             		(stack.is(Registration.ItemRegistry.WARP_BOOK.get()) && WarpBookItem.getRespawnsLeft(stack) > 0)
@@ -73,7 +73,7 @@ public class EventHandler
                 */
                 else continue;
 
-                DeathSavedData data = DeathSavedData.getInstance(player.getServer());
+                DeathSavedData data = DeathSavedData.getInstance(player.level().getServer());
                 GlobalPos pos = new GlobalPos(player.level().dimension(),player.blockPosition());
                 data.POSITIONS.put(player.getUUID(),pos);
                 data.setDirty();
@@ -118,7 +118,7 @@ public class EventHandler
         {
             if (!player.level().isClientSide())
             {
-                DeathSavedData data = DeathSavedData.getInstance(player.getServer());
+                DeathSavedData data = DeathSavedData.getInstance(player.level().getServer());
                 GlobalPos death = data.POSITIONS.get(player.getUUID());
                 if(death != null)
                 {
@@ -128,7 +128,7 @@ public class EventHandler
                 	{
                 		EntityType.ITEM.spawn((ServerLevel) player.level(), itemEntity -> itemEntity.setItem(page), player.getOnPos(), EntitySpawnReason.EVENT, false, false);
                 	}
-                	data.removeDeath(player.getGameProfile().getId());
+                	data.removeDeath(player.getGameProfile().id());
                 }
             }
         }

@@ -10,7 +10,9 @@ package com.panicnot42.warp_book.content.block;
 
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.item.WarpBookItem;
-import com.panicnot42.warp_book.registration.Registration;
+import com.panicnot42.warp_book.registration.Registration.BlockEntityRegistry;
+import com.panicnot42.warp_book.registration.Registration.DataComponentRegistry;
+import com.panicnot42.warp_book.registration.Registration.ItemRegistry;
 import com.panicnot42.warp_book.content.core.IDeclareWarp;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -36,15 +38,15 @@ import java.util.UUID;
 
 public class WarpLecternBlockEntity extends BlockEntity
 {
-	private ItemStack book = new ItemStack(Registration.ItemRegistry.WARP_BOOK.get());
+	private ItemStack book = new ItemStack(ItemRegistry.WARP_BOOK.get());
 	private final NonNullList<UUID> owners = NonNullList.withSize(54, Util.NIL_UUID);
 	private int page;
 
 	public WarpLecternBlockEntity(BlockPos pos, BlockState state)
 	{
-		super(Registration.BlockEntityRegistry.WARP_LECTERN.get(), pos, state);
+		super(BlockEntityRegistry.WARP_LECTERN.get(), pos, state);
 		// Nobody carries this book when dying, so it gets no death slot
-		book.remove(Registration.DataComponentRegistry.WARP_BOOK_DEATHLY.get());
+		book.remove(DataComponentRegistry.WARP_BOOK_DEATHLY.get());
 	}
 
 	// The book of a warp lectern, or a warp book lying on a vanilla lectern
@@ -115,7 +117,7 @@ public class WarpLecternBlockEntity extends BlockEntity
 	{
 		super.loadAdditional(input);
 		input.read(Database.TAG_BOOK, ItemStack.CODEC).ifPresent(stack -> book = stack);
-		setOwners(input.read(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow()).orElse(List.of()));
+		setOwners(input.read(Database.TAG_OWNERS, DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow()).orElse(List.of()));
 		page = input.getIntOr(Database.TAG_PAGE, 0);
 	}
 
@@ -124,7 +126,7 @@ public class WarpLecternBlockEntity extends BlockEntity
 	{
 		super.saveAdditional(output);
 		output.store(Database.TAG_BOOK, ItemStack.CODEC, book);
-		output.store(Database.TAG_OWNERS, Registration.DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow(), owners);
+		output.store(Database.TAG_OWNERS, DataComponentRegistry.PAGE_OWNERS.get().codecOrThrow(), owners);
 		output.putInt(Database.TAG_PAGE, page);
 	}
 
@@ -134,7 +136,7 @@ public class WarpLecternBlockEntity extends BlockEntity
 	{
 		super.applyImplicitComponents(input);
 		WarpBookItem.setWarpBookContent(book, input.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
-		setOwners(input.getOrDefault(Registration.DataComponentRegistry.PAGE_OWNERS.get(), List.of()));
+		setOwners(input.getOrDefault(DataComponentRegistry.PAGE_OWNERS.get(), List.of()));
 	}
 
 	@Override
@@ -142,6 +144,6 @@ public class WarpLecternBlockEntity extends BlockEntity
 	{
 		super.collectImplicitComponents(components);
 		components.set(DataComponents.CONTAINER, WarpBookItem.getContent(book));
-		components.set(Registration.DataComponentRegistry.PAGE_OWNERS.get(), List.copyOf(owners));
+		components.set(DataComponentRegistry.PAGE_OWNERS.get(), List.copyOf(owners));
 	}
 }
