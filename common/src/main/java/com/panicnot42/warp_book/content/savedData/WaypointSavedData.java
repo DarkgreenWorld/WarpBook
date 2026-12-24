@@ -44,6 +44,7 @@ public class WaypointSavedData extends SavedData
 
     public static @NotNull WaypointSavedData getInstance(@NotNull MinecraftServer server)
     {
+        DeathSavedData.migrateLegacyFile(server, Database.SAVED_DATA_WAYPOINTS_FILE_NAME);
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
