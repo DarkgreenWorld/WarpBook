@@ -47,6 +47,7 @@ public class WarpBookItem extends Item implements IColorable, Registration.ItemR
 	{
 		super(props.stacksTo(1).
 				component(DataComponents.CONTAINER, ItemContainerContents.EMPTY).
+				component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true)).
 				component(Registration.DataComponentRegistry.WARP_BOOK_DEATHLY.get(), 0));
 	}
 

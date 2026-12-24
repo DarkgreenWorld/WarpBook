@@ -32,6 +32,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -48,6 +49,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
@@ -156,7 +158,7 @@ public class Registration
 
         public static final Supplier<BlockItem> WARP_SCRIBING_TABLE = item(Database.BLOCK_NAME_WARP_SCRIBING_TABLE, props -> new BlockItem(BlockRegistry.WARP_SCRIBING_TABLE.get(), props.useBlockDescriptionPrefix()));
 
-        public static final Supplier<BlockItem> WARP_LECTERN = item(Database.BLOCK_NAME_WARP_LECTERN, props -> new BlockItem(BlockRegistry.WARP_LECTERN.get(), props.useBlockDescriptionPrefix()));
+        public static final Supplier<BlockItem> WARP_LECTERN = item(Database.BLOCK_NAME_WARP_LECTERN, props -> new BlockItem(BlockRegistry.WARP_LECTERN.get(), props.useBlockDescriptionPrefix().component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true))));
 
         public static final Supplier<BlockItem> WARP_PAD = item(Database.BLOCK_NAME_WARP_PAD, props -> new BlockItem(BlockRegistry.WARP_PAD.get(), props.useBlockDescriptionPrefix()));
 
