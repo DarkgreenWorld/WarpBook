@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 public class SlotWarpBookInventory extends Slot
 {
 	public SlotWarpBookInventory(Inventory inventory, int i, int j, int k) {
-		super(inventory, i, j, k);
+		super(inventory, i, j, k, Slot.Section.HOTBAR);
 	}
 	
 	@Override

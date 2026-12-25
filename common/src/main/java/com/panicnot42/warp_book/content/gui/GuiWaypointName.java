@@ -74,9 +74,9 @@ public class GuiWaypointName extends Screen
 	}
 
 	@Override
-	public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics)
 	{
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, Component.translatable(Database.GUI_TEXT_BIND_PAGE), width / 2, 20, 0xFFFFFFFF);
 		guiGraphics.text(font, Component.translatable(Database.GUI_TEXT_NAME_WAYPOINT), width / 2 - 150, 47, 0xFFA0A0A0);
 	}

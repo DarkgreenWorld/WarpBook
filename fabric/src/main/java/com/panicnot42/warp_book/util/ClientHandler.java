@@ -20,21 +20,26 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import com.panicnot42.warp_book.client.WarpLecternRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.core.WritableRegistry;
 
 public class ClientHandler implements ClientModInitializer
 {
 	@Override
 	public void onInitializeClient()
 	{
-		MenuScreens.register(Registration.MenuTypeRegistry.WARP_BOOK.get(), GuiWarpBookItemInventory :: new);
-		MenuScreens.register(Registration.MenuTypeRegistry.WARP_SCRIBING_TABLE.get(), GuiWarpScribingTable :: new);
+		@SuppressWarnings("unchecked")
+		WritableRegistry<MenuScreens.ScreenConstructor<?, ?>> menuScreens = (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN;
+		MenuScreens.register(menuScreens, Registration.MenuTypeRegistry.WARP_BOOK.get(), GuiWarpBookItemInventory :: new);
+		MenuScreens.register(menuScreens, Registration.MenuTypeRegistry.WARP_SCRIBING_TABLE.get(), GuiWarpScribingTable :: new);
 
-		BlockEntityRenderers.register(Registration.BlockEntityRegistry.WARP_LECTERN.get(), WarpLecternRenderer :: new);
-		BlockEntityRenderers.register(BlockEntityTypes.LECTERN, WarpLecternRenderer :: new);
+		@SuppressWarnings("unchecked")
+		WritableRegistry<BlockEntityRendererProvider<?, ?>> blockEntityRenderers = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
+		BlockEntityRenderers.register(blockEntityRenderers, Registration.BlockEntityRegistry.WARP_LECTERN.get(), WarpLecternRenderer :: new);
 
 		BlockColorRegistry.register(ClientHooks.warpPadTintSources(), Registration.BlockRegistry.WARP_PAD.get());
 

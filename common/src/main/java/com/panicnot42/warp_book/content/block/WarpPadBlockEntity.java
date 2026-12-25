@@ -10,7 +10,7 @@ package com.panicnot42.warp_book.content.block;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.registration.Registration.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -97,7 +97,7 @@ public class WarpPadBlockEntity extends BlockEntity
 	}
 
 	@Override
-	public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries)
+	public @NotNull CompoundTag getUpdateTag(HolderGetter.@NotNull Provider registries)
 	{
 		return saveWithoutMetadata(registries);
 	}

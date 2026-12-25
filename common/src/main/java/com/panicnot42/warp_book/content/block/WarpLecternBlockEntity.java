@@ -97,7 +97,7 @@ public class WarpLecternBlockEntity extends BlockEntity
 
 	public void setPage(int newPage)
 	{
-		newPage = Mth.clamp(newPage, 0, WarpBookItem.getListPageCount(book) - 1);
+		newPage = Math.clamp(newPage, 0, Math.max(0, WarpBookItem.getListPageCount(book) - 1));
 		if (level == null || newPage == getPage())
 			return;
 		page = newPage;

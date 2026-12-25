@@ -21,7 +21,7 @@ public class SlotWarpBook extends Slot
 
 	public SlotWarpBook(ContainerWarpBook inventory, int i, int j, int k, ContainerData lockedSlots)
 	{
-		super(inventory, i, j, k);
+		super(inventory, i, j, k, Slot.Section.CONTAINER);
 		this.lockedSlots = lockedSlots;
 	}
 	

@@ -34,12 +34,10 @@ public class WarpButton extends Button
      * Draws this button to the screen.
      */
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
+    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics)
     {
         if (this.visible)
         {
-            this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
-
             int textColor = 0xFF646451;
 
             if (!this.active)

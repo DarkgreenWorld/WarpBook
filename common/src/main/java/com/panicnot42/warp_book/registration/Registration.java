@@ -58,7 +58,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 //import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -110,9 +110,9 @@ public class Registration
         public static final Supplier<WarpLecternBlock> WARP_LECTERN = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_LECTERN,
                 () -> new WarpLecternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LECTERN).setId(key(Database.BLOCK_NAME_WARP_LECTERN))));
         public static final Supplier<WarpScribingTableBlock> WARP_SCRIBING_TABLE = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_SCRIBING_TABLE,
-                () -> new WarpScribingTableBlock(BlockBehaviour.Properties.of().setId(key(Database.BLOCK_NAME_WARP_SCRIBING_TABLE)).mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+                () -> new WarpScribingTableBlock(BlockBehaviour.Properties.of().setId(key(Database.BLOCK_NAME_WARP_SCRIBING_TABLE)).mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.STONE).noOcclusion()));
         public static final Supplier<WarpPadBlock> WARP_PAD = register(BuiltInRegistries.BLOCK, Database.BLOCK_NAME_WARP_PAD,
-                () -> new WarpPadBlock(BlockBehaviour.Properties.of().setId(key(Database.BLOCK_NAME_WARP_PAD)).mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+                () -> new WarpPadBlock(BlockBehaviour.Properties.of().setId(key(Database.BLOCK_NAME_WARP_PAD)).mapColor(MapColor.METAL).strength(10.0F, 20.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.STONE).noOcclusion()));
 
         private static ResourceKey<Block> key(String name)
         {

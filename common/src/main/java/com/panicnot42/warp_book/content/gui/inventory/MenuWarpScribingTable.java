@@ -41,7 +41,7 @@ public class MenuWarpScribingTable extends AbstractContainerMenu
 		addSlot(inputSlot(0, 16, 48, stack -> copyCost(stack) > 0));
 		addSlot(inputSlot(1, 80, 24, stack -> stack.getItem() instanceof UnboundWarpPageItem));
 		addSlot(inputSlot(2, 80, 72, stack -> stack.getItem() instanceof WarpBookItem && WarpBookItem.getContent(stack).nonEmptyItemCopyStream().findAny().isEmpty() && WarpBookItem.getRespawnsLeft(stack) == 0));
-		addSlot(new Slot(result, 0, 144, 48)
+		addSlot(new Slot(result, 0, 144, 48, Slot.Section.RESULT)
 		{
 			@Override
 			public boolean mayPlace(@NotNull ItemStack stack)
@@ -70,15 +70,15 @@ public class MenuWarpScribingTable extends AbstractContainerMenu
 
 		for (int i = 0; i < 3; ++i)
 			for (int j = 0; j < 9; ++j)
-				addSlot(new Slot(inventoryPlayer, j + i * 9 + 9, 8 + j * 18, 98 + i * 18));
+				addSlot(new Slot(inventoryPlayer, j + i * 9 + 9, 8 + j * 18, 98 + i * 18, Slot.Section.INVENTORY));
 
 		for (int i = 0; i < 9; ++i)
-			addSlot(new Slot(inventoryPlayer, i, 8 + i * 18, 156));
+			addSlot(new Slot(inventoryPlayer, i, 8 + i * 18, 156, Slot.Section.HOTBAR));
 	}
 
 	private Slot inputSlot(int index, int x, int y, Predicate<ItemStack> filter)
 	{
-		return new Slot(inputs, index, x, y)
+		return new Slot(inputs, index, x, y, Slot.Section.INPUT)
 		{
 			@Override
 			public boolean mayPlace(@NotNull ItemStack stack)

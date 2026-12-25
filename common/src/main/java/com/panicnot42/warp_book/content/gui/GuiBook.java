@@ -20,17 +20,16 @@ import com.panicnot42.warp_book.registration.Registration;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -190,14 +189,14 @@ public class GuiBook extends Screen
 
 	private void updateButtonStat()
 	{
-		page = Mth.clamp(page, 0, pageCount);
+		page = Math.clamp(page, 0, pageCount);
 		if (prev != null)
 		{
-			prev.visible = page != 0;
+			prev.setVisible(page != 0);
 		}
 		if (next != null)
 		{
-			next.visible = pageCount > page;
+			next.setVisible(pageCount > page);
 		}
 		int r = pos.size() - page * warpsPerPage;
 		int n = Math.min(r, warpsPerPage);
@@ -205,7 +204,7 @@ public class GuiBook extends Screen
 		//Hide all of the warp buttons
 		for(WarpButton wb : warps)
 		{
-			wb.visible = false;
+			wb.setVisible(false);
 		}
 
 		for (int i = 0; i < n; i++)
@@ -213,7 +212,7 @@ public class GuiBook extends Screen
 			int j = page * warpsPerPage + i;
 			WarpButton warp = warps.get(i);
 			warp.setMessage(pos.get(j).name);
-			warp.visible = true;
+			warp.setVisible(true);
 		}
 
 		if (lecternPos != null && page != lecternPage)
@@ -224,21 +223,21 @@ public class GuiBook extends Screen
 	}
 
 	@Override
-	public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics)
 	{
-		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, background, (width - xSize) / 2, bookTop, 20, 1, xSize, ySize, 256, 256);
+		super.extractBackground(guiGraphics);
+		guiGraphics.blit(GuiPipeline.TEXTURED, background, (width - xSize) / 2, bookTop, 20, 1, xSize, ySize, 256, 256);
 	}
 
 	@Override
-	public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics)
 	{
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(guiGraphics);
 
 		if (prev != null)
 		{
-			prev.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-			next.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+			prev.extractRenderState(guiGraphics);
+			next.extractRenderState(guiGraphics);
 		}
 		Component pageNumber = Component.translatable(Database.GUI_TEXT_PAGE_INDICATOR, page + 1, pageCount + 1);
 		guiGraphics.text(font, pageNumber, (width - xSize) / 2 + 128 - font.width(pageNumber), bookTop + 15, 0xFF000000, false);
@@ -263,14 +262,14 @@ public class GuiBook extends Screen
 		public void playDownSound(@NotNull SoundManager soundManager)
 		{
 			if (playTurnSound)
-				soundManager.play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+				soundManager.play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN));
 		}
 
 		/**
 		 * Draws this button to the screen.
 		 */
 		@Override
-		protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
+		protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics)
 		{
 			if (this.visible)
 			{
@@ -284,7 +283,7 @@ public class GuiBook extends Screen
 				if (!this.isForward)
 					j += 13;
 
-				guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getY(), i, j, 23, 13, 256, 256);
+				guiGraphics.blit(GuiPipeline.TEXTURED, texture, this.getX(), this.getY(), i, j, 23, 13, 256, 256);
 			}
 		}
 	}

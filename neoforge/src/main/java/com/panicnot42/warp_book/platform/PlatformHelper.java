@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -89,7 +90,7 @@ public class PlatformHelper implements IPlatformHelper {
     public <R, T extends R> Supplier<T> register(Registry<R> registry, String name, Supplier<T> factory) {
 
         DeferredRegister<R> register = (DeferredRegister<R>) REGISTERS.computeIfAbsent(registry.key(),
-                key -> DeferredRegister.create(registry, Database.MOD_ID));
+                key -> DeferredRegister.create(registry.key(), Database.MOD_ID));
         return register.register(name, factory);
     }
 
@@ -125,7 +126,22 @@ public class PlatformHelper implements IPlatformHelper {
     @Override
     public <D> void openMenu(ServerPlayer player, MenuProvider provider, D data, StreamCodec<? super RegistryFriendlyByteBuf, D> dataCodec) {
 
-        player.openMenu(provider, buf -> dataCodec.encode(buf, data));
+        player.openMenu(new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player p) {
+                return provider.createMenu(containerId, playerInventory, p);
+            }
+
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                dataCodec.encode(buffer, data);
+            }
+        });
     }
 
     public static void registerPackets(RegisterPayloadHandlersEvent event) {

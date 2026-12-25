@@ -144,7 +144,7 @@ public class WarpDrive
 	private static double calculateExhaustion(@NotNull Difficulty difficultySetting, double distance)
 	{
 		
-		distance = Mth.clamp(distance, Database.minExhaustionDistance, Database.maxExhaustionDistance);
+		distance = Math.clamp(distance, Database.minExhaustionDistance, Database.maxExhaustionDistance);
 		double distanceFactor = distance * Database.distanceCoefficient;
 		
 		double scale = switch (difficultySetting)

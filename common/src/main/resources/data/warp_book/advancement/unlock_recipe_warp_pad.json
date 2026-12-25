@@ -4,7 +4,10 @@
 		"has_warp_page_recipe":{
 			"trigger": "minecraft:recipe_unlocked",
 			"conditions": {
-				"recipes": "warp_book:warp_page_unbound"
+				"recipes": [
+					"warp_book:warp_page_unbound",
+					"warp_book:warp_page_unbound_from_warping_potion"
+				]
 			}
 		},
 		"has_popped_chorus_fruit": {

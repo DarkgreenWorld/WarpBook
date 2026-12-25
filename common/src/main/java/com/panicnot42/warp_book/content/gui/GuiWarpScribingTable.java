@@ -10,8 +10,8 @@ package com.panicnot42.warp_book.content.gui;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.gui.inventory.MenuWarpScribingTable;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,9 +28,9 @@ public class GuiWarpScribingTable extends AbstractContainerScreen<MenuWarpScribi
 	}
 
 	@Override
-	public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick)
+	public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics)
 	{
-		super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+		super.extractBackground(guiGraphics);
+		guiGraphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 	}
 }

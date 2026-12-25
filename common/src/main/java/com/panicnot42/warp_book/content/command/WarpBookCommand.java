@@ -10,19 +10,21 @@ package com.panicnot42.warp_book.content.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.panicnot42.warp_book.Database;
 import com.panicnot42.warp_book.content.savedData.WaypointSavedData;
 import com.panicnot42.warp_book.registration.Registration;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -37,32 +39,32 @@ import java.util.Map;
 // Operator commands for the named waypoints and the hyper warp pages that point to them
 public class WarpBookCommand
 {
-    private static final SuggestionProvider<CommandSourceStack> WAYPOINT_NAMES = (context, builder) ->
-            SharedSuggestionProvider.suggest(WaypointSavedData.getInstance(context.getSource().getServer()).WAYPOINTS.keySet(), builder);
+    private static final SuggestionProvider<CommandSourceStack> WAYPOINT_NAMES = SuggestionProviders.serverOnly(
+            (server, context, builder) -> SuggestionContext.suggest(WaypointSavedData.getInstance(server).WAYPOINTS.keySet(), builder));
 
     public static void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher)
     {
         dispatcher.register(Commands.literal("warpbook").
-                requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).
+                requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).
                 then(Commands.literal("waypoint").
                         then(Commands.literal("add").
-                                then(Commands.argument("name", StringArgumentType.string()).
-                                        then(Commands.argument("x", IntegerArgumentType.integer()).
-                                                then(Commands.argument("y", IntegerArgumentType.integer()).
-                                                        then(Commands.argument("z", IntegerArgumentType.integer()).
+                                then(Commands.argument("name", StringArgument.string()).
+                                        then(Commands.argument("x", IntegerArgument.integer()).
+                                                then(Commands.argument("y", IntegerArgument.integer()).
+                                                        then(Commands.argument("z", IntegerArgument.integer()).
                                                                 then(Commands.argument("dimension", DimensionArgument.dimension()).
-                                                                        then(Commands.argument("description", StringArgumentType.greedyString()).
+                                                                        then(Commands.argument("description", StringArgument.greedyString()).
                                                                                 executes(WarpBookCommand::addWaypoint)))))))).
                         then(Commands.literal("delete").
-                                then(Commands.argument("name", StringArgumentType.string()).
+                                then(Commands.argument("name", StringArgument.string()).
                                         suggests(WAYPOINT_NAMES).
                                         executes(WarpBookCommand::deleteWaypoint))).
                         then(Commands.literal("list").
                                 executes(context -> listWaypoints(context.getSource(), 0)).
-                                then(Commands.argument("page", IntegerArgumentType.integer(0)).
-                                        executes(context -> listWaypoints(context.getSource(), IntegerArgumentType.getInteger(context, "page")))))).
+                                then(Commands.argument("page", IntegerArgument.integer(0)).
+                                        executes(context -> listWaypoints(context.getSource(), IntegerArgument.getInteger(context, "page")))))).
                 then(Commands.literal("give").
-                        then(Commands.argument("name", StringArgumentType.string()).
+                        then(Commands.argument("name", StringArgument.string()).
                                 suggests(WAYPOINT_NAMES).
                                 executes(context -> giveHyperPage(context, context.getSource().getPlayer())).
                                 then(Commands.argument("player", EntityArgument.player()).
@@ -71,10 +73,10 @@ public class WarpBookCommand
 
     private static int addWaypoint(@NotNull CommandContext<CommandSourceStack> context) throws CommandSyntaxException
     {
-        BlockPos pos = new BlockPos(IntegerArgumentType.getInteger(context, "x"), IntegerArgumentType.getInteger(context, "y"), IntegerArgumentType.getInteger(context, "z"));
+        BlockPos pos = new BlockPos(IntegerArgument.getInteger(context, "x"), IntegerArgument.getInteger(context, "y"), IntegerArgument.getInteger(context, "z"));
         GlobalPos target = GlobalPos.of(DimensionArgument.getDimension(context, "dimension").dimension(), pos);
         WaypointSavedData data = WaypointSavedData.getInstance(context.getSource().getServer());
-        data.WAYPOINTS.put(StringArgumentType.getString(context, "name"), new WaypointSavedData.Waypoint(target, StringArgumentType.getString(context, "description")));
+        data.WAYPOINTS.put(StringArgument.getString(context, "name"), new WaypointSavedData.Waypoint(target, StringArgument.getString(context, "description")));
         data.setDirty();
         context.getSource().sendSuccess(() -> Component.translatable(Database.HELP_WAYPOINT_CREATED), false);
         return Command.SINGLE_SUCCESS;
@@ -82,7 +84,7 @@ public class WarpBookCommand
 
     private static int deleteWaypoint(@NotNull CommandContext<CommandSourceStack> context)
     {
-        String name = StringArgumentType.getString(context, "name");
+        String name = StringArgument.getString(context, "name");
         WaypointSavedData data = WaypointSavedData.getInstance(context.getSource().getServer());
         if (data.WAYPOINTS.remove(name) == null)
         {
@@ -125,7 +127,7 @@ public class WarpBookCommand
 
     private static int giveHyperPage(@NotNull CommandContext<CommandSourceStack> context, @Nullable ServerPlayer player)
     {
-        String name = StringArgumentType.getString(context, "name");
+        String name = StringArgument.getString(context, "name");
         if (player == null)
         {
             context.getSource().sendFailure(Component.translatable(Database.HELP_NO_PLAYER_SPECIFIED));

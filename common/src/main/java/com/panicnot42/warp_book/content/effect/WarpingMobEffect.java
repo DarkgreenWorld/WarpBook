@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -65,7 +64,7 @@ public class WarpingMobEffect extends MobEffect
 		for (int i = 0; i < 16; i++)
 		{
 			double x = entity.getX() + (entity.getRandom().nextDouble() - 0.5) * 32.0;
-			double y = Mth.clamp(entity.getY() + (entity.getRandom().nextInt(32) - 16), level.getMinY(), level.getMinY() + level.getLogicalHeight() - 1);
+			double y = Math.clamp(entity.getY() + (entity.getRandom().nextInt(32) - 16), level.getMinY(), level.getMinY() + level.getLogicalHeight() - 1);
 			double z = entity.getZ() + (entity.getRandom().nextDouble() - 0.5) * 32.0;
 			if (entity.isPassenger())
 				entity.stopRiding();

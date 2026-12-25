@@ -17,7 +17,7 @@ public class SlotWarpBookDeathly extends Slot
 {
 	public SlotWarpBookDeathly(ContainerWarpBookSpecial inventorySpecial, int i, int j, int k)
 	{
-		super(inventorySpecial, i, j, k);
+		super(inventorySpecial, i, j, k, Slot.Section.CONTAINER);
 	}
 	
 	public static boolean itemValid(ItemStack itemStack) {
